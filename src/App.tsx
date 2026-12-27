@@ -28,11 +28,12 @@ import {
   undoMove,
 } from './chess/gameEngine';
 import { ChessBoard } from './components/ChessBoard';
+import { AnalysisBottomBar } from './components/AnalysisBottomBar';
 import {
   AnnotationControls,
   BoardSettingsPanel,
-  QuickActionsBar,
 } from './components/BoardControls';
+import { MoveAnalysisCard } from './components/MoveAnalysisCard';
 import { MoveHistory } from './components/MoveHistory';
 import { PositionControls } from './components/PositionControls';
 import { TRANSLATIONS } from './i18n/translations';
@@ -82,6 +83,14 @@ export default function App() {
   const shapes = useMemo(() => getShapesForCurrentPly(game), [game]);
   const captured = useMemo(() => getCapturedPieces(currentFen), [currentFen]);
   const currentPgn = useMemo(() => exportPgn(game), [game]);
+  const activeMove = useMemo(
+    () =>
+      game.viewIndex >= 0 && game.viewIndex < game.moves.length
+        ? game.moves[game.viewIndex]
+        : null,
+    [game.moves, game.viewIndex],
+  );
+  const isViewingPast = game.moves.length > 0 && game.viewIndex < game.moves.length - 1;
 
   const commitMove = useCallback(
     (from: cg.Key, to: cg.Key, promotion?: PromotionPieceSymbol) => {
@@ -240,11 +249,13 @@ export default function App() {
     { id: 'settings', label: t.tabs.settings, icon: Settings2 },
   ];
 
+  const contentDir = language === 'ar' ? 'rtl' : 'ltr';
+
   return (
-    <div className="min-h-screen flex flex-col bg-[#121417] text-[#EEF1F4]">
+    <div className="min-h-screen lg:h-dvh lg:overflow-hidden flex flex-col bg-[#121417] text-[#EEF1F4]">
       {/* Compact Top Bar */}
-      <header className="border-b border-white/8 bg-[#15181C]">
-        <div className="mx-auto flex max-w-[1360px] items-center justify-between gap-4 px-4 sm:px-6 h-14">
+      <header className="shrink-0 border-b border-white/8 bg-[#15181C]">
+        <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-4 px-4 sm:px-6 h-14">
           <div className="flex items-center gap-2.5 shrink-0">
             <svg
               viewBox="0 0 24 24"
@@ -280,11 +291,14 @@ export default function App() {
         </div>
       </header>
 
-      {/* Main Workspace */}
-      <main className="mx-auto w-full max-w-[1360px] flex-1 px-3 sm:px-6 py-4 sm:py-6">
-        <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_390px] xl:grid-cols-[minmax(0,1fr)_420px] items-start gap-6">
-          {/* Board Centerpiece Column */}
-          <section className="flex flex-col items-center gap-4 min-w-0">
+      {/* Main Workspace: Left = Chessboard (~58%), Right = 3-Zone Analysis Sidebar (~42%) */}
+      <main className="mx-auto w-full max-w-[1400px] flex-1 lg:min-h-0 px-3 sm:px-5 py-3 sm:py-4 lg:py-3">
+        <div
+          dir="ltr"
+          className="grid grid-cols-1 lg:grid-cols-[minmax(0,58fr)_minmax(0,42fr)] lg:h-full lg:min-h-0 items-start lg:items-stretch gap-5"
+        >
+          {/* Left Section: Dominant Centered Square Chessboard */}
+          <section className="flex flex-col items-center justify-center min-w-0 lg:h-full lg:min-h-0">
             <ChessBoard
               fen={currentFen}
               orientation={orientation}
@@ -298,6 +312,7 @@ export default function App() {
               pendingPromotion={pendingPromotion}
               syncNonce={boardSyncNonce}
               t={t}
+              dir={contentDir}
               onUserMove={handleUserMove}
               onSelectPromotion={handleSelectPromotion}
               onCancelPromotion={handleCancelPromotion}
@@ -306,25 +321,16 @@ export default function App() {
               capturedByBlack={captured.capturedByBlack}
               materialDiff={captured.materialDiff}
             />
-
-            <QuickActionsBar
-              canUndo={game.moves.length > 0}
-              canRedo={game.redoStack.length > 0}
-              hasMoves={game.moves.length > 0}
-              t={t}
-              onNewGame={handleNewGame}
-              onResetPosition={handleResetPosition}
-              onUndo={handleUndo}
-              onRedo={handleRedo}
-              onFlipBoard={handleFlipBoard}
-            />
           </section>
 
-          {/* Analysis & Controls Workbench */}
-          <aside className="w-full rounded-xl border border-white/10 bg-[#1A1D22] shadow-xl overflow-hidden">
-            {/* Segmented Tab Bar */}
+          {/* Right Section: 3-Area Analysis Sidebar (Explanation -> Move List -> Eval & Navigation) */}
+          <aside
+            dir={contentDir}
+            className="w-full min-w-0 lg:h-full lg:min-h-0 flex flex-col gap-2.5"
+          >
+            {/* Compact Utility Section Switcher */}
             <nav
-              className="grid grid-cols-4 border-b border-white/8 bg-[#16191D] p-1.5 gap-1"
+              className="shrink-0 grid grid-cols-4 rounded-xl border border-white/10 bg-[#1A1D22] p-1 gap-1"
               aria-label="Workbench sections"
             >
               {tabItems.map((tab) => {
@@ -337,7 +343,7 @@ export default function App() {
                     data-testid={`tab-${tab.id}`}
                     aria-pressed={active}
                     onClick={() => setActiveTab(tab.id)}
-                    className={`inline-flex flex-col sm:flex-row items-center justify-center gap-1.5 rounded-lg py-2 px-2 text-[11px] sm:text-xs font-medium transition-colors whitespace-nowrap min-h-[40px] ${
+                    className={`inline-flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 rounded-lg py-1.5 px-1.5 sm:px-2 text-[11px] sm:text-xs font-medium transition-colors whitespace-nowrap min-h-[36px] ${
                       active
                         ? 'bg-[#252A32] text-[#EEF1F4] shadow-sm'
                         : 'text-[#8B95A5] hover:text-[#CBD2DC] hover:bg-white/5'
@@ -350,55 +356,87 @@ export default function App() {
               })}
             </nav>
 
-            <div className="p-4">
-              {activeTab === 'moves' && (
-                <MoveHistory
-                  moves={game.moves}
-                  viewIndex={game.viewIndex}
+            {/* Area A (Top) + Area B (Middle) */}
+            {activeTab === 'moves' ? (
+              <div className="flex flex-1 min-h-0 flex-col gap-2.5">
+                <MoveAnalysisCard
+                  activeMove={activeMove}
+                  status={status}
+                  materialDiff={captured.materialDiff}
+                  isViewingPast={isViewingPast}
                   language={language}
                   t={t}
-                  onSelectPly={(ply) => setGame((prev) => goToPly(prev, ply))}
-                  onFirst={() => setGame((prev) => goToPly(prev, -1))}
-                  onPrev={() => setGame((prev) => stepBackward(prev))}
-                  onNext={() => setGame((prev) => stepForward(prev))}
-                  onLast={() => setGame((prev) => goToLatest(prev))}
+                  onReturnToLatest={() => setGame((prev) => goToLatest(prev))}
                 />
-              )}
 
-              {activeTab === 'position' && (
-                <PositionControls
-                  currentFen={currentFen}
-                  currentPgn={currentPgn}
-                  t={t}
-                  onImportFen={handleImportFen}
-                  onImportPgn={handleImportPgn}
-                  onLoadSample={handleLoadSample}
-                />
-              )}
+                <div className="flex-1 lg:min-h-0">
+                  <MoveHistory
+                    moves={game.moves}
+                    viewIndex={game.viewIndex}
+                    language={language}
+                    t={t}
+                    onSelectPly={(ply) => setGame((prev) => goToPly(prev, ply))}
+                  />
+                </div>
+              </div>
+            ) : (
+              <div className="flex-1 lg:min-h-0 lg:overflow-y-auto chess-scroll rounded-xl border border-white/10 bg-[#1A1D22] p-4">
+                {activeTab === 'position' && (
+                  <PositionControls
+                    currentFen={currentFen}
+                    currentPgn={currentPgn}
+                    t={t}
+                    onImportFen={handleImportFen}
+                    onImportPgn={handleImportPgn}
+                    onLoadSample={handleLoadSample}
+                  />
+                )}
 
-              {activeTab === 'annotations' && (
-                <AnnotationControls
-                  shapes={shapes}
-                  drawMode={drawMode}
-                  activeBrush={activeBrush}
-                  t={t}
-                  onToggleDrawMode={() => setDrawMode((prev) => !prev)}
-                  onSelectBrush={setActiveBrush}
-                  onRemoveShape={(idx) => setGame((prev) => removeShapeAt(prev, idx))}
-                  onClearShapes={() => setGame((prev) => clearShapesForCurrentPly(prev))}
-                />
-              )}
+                {activeTab === 'annotations' && (
+                  <AnnotationControls
+                    shapes={shapes}
+                    drawMode={drawMode}
+                    activeBrush={activeBrush}
+                    t={t}
+                    onToggleDrawMode={() => setDrawMode((prev) => !prev)}
+                    onSelectBrush={setActiveBrush}
+                    onRemoveShape={(idx) => setGame((prev) => removeShapeAt(prev, idx))}
+                    onClearShapes={() => setGame((prev) => clearShapesForCurrentPly(prev))}
+                  />
+                )}
 
-              {activeTab === 'settings' && (
-                <BoardSettingsPanel
-                  settings={settings}
-                  t={t}
-                  onUpdateSettings={(patch) =>
-                    setSettings((prev) => ({ ...prev, ...patch }))
-                  }
-                />
-              )}
-            </div>
+                {activeTab === 'settings' && (
+                  <BoardSettingsPanel
+                    settings={settings}
+                    t={t}
+                    onUpdateSettings={(patch) =>
+                      setSettings((prev) => ({ ...prev, ...patch }))
+                    }
+                  />
+                )}
+              </div>
+            )}
+
+            {/* Area C (Bottom): Material Evaluation + Move Navigation + Board Actions */}
+            <AnalysisBottomBar
+              materialDiff={captured.materialDiff}
+              viewIndex={game.viewIndex}
+              totalMoves={game.moves.length}
+              canUndo={game.moves.length > 0}
+              canRedo={game.redoStack.length > 0}
+              hasMoves={game.moves.length > 0}
+              language={language}
+              t={t}
+              onFirst={() => setGame((prev) => goToPly(prev, -1))}
+              onPrev={() => setGame((prev) => stepBackward(prev))}
+              onNext={() => setGame((prev) => stepForward(prev))}
+              onLast={() => setGame((prev) => goToLatest(prev))}
+              onNewGame={handleNewGame}
+              onResetPosition={handleResetPosition}
+              onUndo={handleUndo}
+              onRedo={handleRedo}
+              onFlipBoard={handleFlipBoard}
+            />
           </aside>
         </div>
       </main>

@@ -102,6 +102,39 @@ export interface TranslationBundle {
     blackBottom: string;
   };
   samples: Record<string, { label: string; hint: string }>;
+  analysis: {
+    cardTitle: string;
+    initialTitle: string;
+    initialSummary: string;
+    legalReplies: string;
+    materialLabel: string;
+    materialBalanced: string;
+    whiteAhead: string;
+    blackAhead: string;
+    pageLabel: string;
+    prevPage: string;
+    nextPage: string;
+    categories: {
+      initial: string;
+      checkmate: string;
+      stalemate: string;
+      draw: string;
+      check: string;
+      promotion: string;
+      castle: string;
+      capture: string;
+      standard: string;
+    };
+    pieces: Record<'p' | 'n' | 'b' | 'r' | 'q' | 'k', string>;
+    summaryCastleShort: string;
+    summaryCastleLong: string;
+    summaryCapture: string;
+    summaryPromotion: string;
+    summaryStandard: string;
+    tacticalCheckWarning: string;
+    tacticalMateWarning: string;
+    tacticalDrawWarning: string;
+  };
 }
 
 export const TRANSLATIONS: Record<Language, TranslationBundle> = {
@@ -239,6 +272,46 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
         hint: 'العب Qa6 أو Kc6 لاختبار حالة الردب (Stalemate)',
       },
     },
+    analysis: {
+      cardTitle: 'تحليل النقلة الحالية',
+      initialTitle: 'الوضعية الابتدائية',
+      initialSummary: 'ابدأ المباراة بسحب قطعة أو النقر عليها، أو استورد FEN / PGN من الأعلى لاستعراض وتحليل الأدوار.',
+      legalReplies: 'النقلات القانونية المتاحة',
+      materialLabel: 'توازن القطع',
+      materialBalanced: 'متوازن',
+      whiteAhead: 'أفضلية للأبيض',
+      blackAhead: 'أفضلية للأسود',
+      pageLabel: 'صفحة',
+      prevPage: 'الصفحة السابقة',
+      nextPage: 'الصفحة التالية',
+      categories: {
+        initial: 'بداية الدور',
+        checkmate: 'كش مات حاسم',
+        stalemate: 'نقلة ردب (تعادل)',
+        draw: 'تعادل قانوني',
+        check: 'كش للملك',
+        promotion: 'ترقية بيدق',
+        castle: 'تبييت الملك',
+        capture: 'نقلة أخذ',
+        standard: 'نقلة تطويرية',
+      },
+      pieces: {
+        p: 'البيدق',
+        n: 'الحصان',
+        b: 'الفيل',
+        r: 'القلعة',
+        q: 'الوزير',
+        k: 'الملك',
+      },
+      summaryCastleShort: 'تبييت قصير لإبعاد الملك وتفعيل القلعة نحو الوسط.',
+      summaryCastleLong: 'تبييت طويل لنقل الملك إلى جهة الوزير وتنشيط القلعة.',
+      summaryCapture: 'التقاط مباشر لقطعة الخصم مع إعادة تشكيل توازن الرقعة.',
+      summaryPromotion: 'وصول البيدق إلى صف الترقية وتبديله بقطعة أقوى.',
+      summaryStandard: 'إعادة تموضع قانونية تحضّر للخطوات التالية.',
+      tacticalCheckWarning: 'الملك تحت التهديد المباشر — يجب إزالة الكش في النقلة التالية.',
+      tacticalMateWarning: 'انتهت المباراة بكش مات ولا توجد أي نقلة قانونية للنجاة.',
+      tacticalDrawWarning: 'انتهت المباراة بالتعادل وفق قوانين الشطرنج.',
+    },
   },
   en: {
     appName: 'Chessground Lab',
@@ -373,6 +446,46 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
         label: 'Stalemate in 1',
         hint: 'Play Qa6 or Kc6 to test stalemate',
       },
+    },
+    analysis: {
+      cardTitle: 'Current Move Review',
+      initialTitle: 'Starting Position',
+      initialSummary: 'Start playing on the board or import a FEN / PGN above to inspect and step through moves.',
+      legalReplies: 'Legal moves available',
+      materialLabel: 'Material Balance',
+      materialBalanced: 'Equal',
+      whiteAhead: 'White ahead',
+      blackAhead: 'Black ahead',
+      pageLabel: 'Page',
+      prevPage: 'Previous page',
+      nextPage: 'Next page',
+      categories: {
+        initial: 'Opening stance',
+        checkmate: 'Checkmate',
+        stalemate: 'Stalemate draw',
+        draw: 'Drawn position',
+        check: 'Check',
+        promotion: 'Pawn promotion',
+        castle: 'Castling',
+        capture: 'Capture',
+        standard: 'Positional move',
+      },
+      pieces: {
+        p: 'Pawn',
+        n: 'Knight',
+        b: 'Bishop',
+        r: 'Rook',
+        q: 'Queen',
+        k: 'King',
+      },
+      summaryCastleShort: 'Kingside castling safeguards the king and activates the rook.',
+      summaryCastleLong: 'Queenside castling tucks the king away and connects rooks.',
+      summaryCapture: 'Direct capture removing an opposing piece from the board.',
+      summaryPromotion: 'Pawn advances to the 8th rank and promotes to a stronger piece.',
+      summaryStandard: 'Legal piece redeployment advancing the current plan.',
+      tacticalCheckWarning: 'King is in check — the next reply must resolve the threat.',
+      tacticalMateWarning: 'Checkmate reached with zero legal escapes remaining.',
+      tacticalDrawWarning: 'Game concluded in a legal draw.',
     },
   },
 };
