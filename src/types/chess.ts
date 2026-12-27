@@ -46,6 +46,7 @@ export interface GameStatusInfo {
   isGameOver: boolean;
   isCheck: boolean;
   checkColor: cg.Color | false;
+  checkedKingSquare: cg.Key | null;
   winner: 'w' | 'b' | null;
   legalMovesCount: number;
 }

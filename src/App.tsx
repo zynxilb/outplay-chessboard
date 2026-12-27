@@ -57,6 +57,7 @@ export default function App() {
   const [activeTab, setActiveTab] = useState<WorkbenchTab>('moves');
   const [drawMode, setDrawMode] = useState(false);
   const [activeBrush, setActiveBrush] = useState<AnnotationBrush>('green');
+  const [boardSyncNonce, setBoardSyncNonce] = useState(0);
   const [settings, setSettings] = useState<BoardSettings>({
     theme: 'walnut',
     coordinates: 'outside',
@@ -88,6 +89,7 @@ export default function App() {
       if (!result.ok) {
         if (result.error === 'illegal_move') {
           playChessSound('illegal', settings.soundEnabled);
+          setBoardSyncNonce((n) => n + 1);
         }
         return;
       }
@@ -294,6 +296,7 @@ export default function App() {
               drawMode={drawMode}
               activeBrush={activeBrush}
               pendingPromotion={pendingPromotion}
+              syncNonce={boardSyncNonce}
               t={t}
               onUserMove={handleUserMove}
               onSelectPromotion={handleSelectPromotion}

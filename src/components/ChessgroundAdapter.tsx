@@ -21,6 +21,7 @@ export interface ChessgroundAdapterProps {
   shapes: DrawShape[];
   drawMode: boolean;
   activeBrush: AnnotationBrush;
+  syncNonce: number;
   onUserMove: (orig: cg.Key, dest: cg.Key) => void;
   onShapesChange: (shapes: DrawShape[]) => void;
   ariaLabel: string;
@@ -41,6 +42,7 @@ export function ChessgroundAdapter({
   shapes,
   drawMode,
   activeBrush,
+  syncNonce,
   onUserMove,
   onShapesChange,
   ariaLabel,
@@ -80,9 +82,9 @@ export function ChessgroundAdapter({
       orientation,
       turnColor,
       check,
-      lastMove,
+      lastMove: highlightLastMove ? lastMove : undefined,
       coordinates: coordinatesMode !== 'hidden',
-      coordinatesOnSquares: coordinatesMode === 'inside',
+      coordinatesOnSquares: false,
       ranksPosition: 'left',
       autoCastle: true,
       blockTouchScroll: true,
@@ -110,6 +112,8 @@ export function ChessgroundAdapter({
       },
       draggable: {
         enabled: interactive && !drawMode,
+        distance: 3,
+        autoDistance: true,
         showGhost: true,
       },
       selectable: {
@@ -133,18 +137,7 @@ export function ChessgroundAdapter({
     const api = Chessground(el, initialConfig);
     apiRef.current = api;
 
-    let rafId = 0;
-    const resizeObserver = new ResizeObserver(() => {
-      cancelAnimationFrame(rafId);
-      rafId = requestAnimationFrame(() => {
-        apiRef.current?.redrawAll();
-      });
-    });
-    resizeObserver.observe(el);
-
     return () => {
-      cancelAnimationFrame(rafId);
-      resizeObserver.disconnect();
       api.destroy();
       apiRef.current = null;
     };
@@ -168,9 +161,10 @@ export function ChessgroundAdapter({
       orientation,
       turnColor,
       check,
+      selected: undefined,
       lastMove: highlightLastMove ? lastMove : undefined,
       coordinates: coordinatesMode !== 'hidden',
-      coordinatesOnSquares: coordinatesMode === 'inside',
+      coordinatesOnSquares: false,
       ranksPosition: 'left',
       highlight: {
         lastMove: highlightLastMove,
@@ -195,6 +189,8 @@ export function ChessgroundAdapter({
       },
       draggable: {
         enabled: canManipulate,
+        distance: 3,
+        autoDistance: true,
         showGhost: true,
       },
       selectable: {
@@ -225,6 +221,7 @@ export function ChessgroundAdapter({
     shapes,
     drawMode,
     pendingOrigin,
+    syncNonce,
   ]);
 
   const toggleShape = (orig: cg.Key, dest?: cg.Key) => {
@@ -267,21 +264,17 @@ export function ChessgroundAdapter({
     }
 
     if (startKey !== endKey) {
-      // Dragged from startKey -> endKey: draw/toggle arrow immediately
       setPendingOrigin(null);
       toggleShape(startKey, endKey);
       return;
     }
 
-    // Clicked/tapped single square
     if (!pendingOrigin) {
       setPendingOrigin(endKey);
     } else if (pendingOrigin === endKey) {
-      // Double tap / second click on same square: draw/toggle circle
       setPendingOrigin(null);
       toggleShape(endKey, undefined);
     } else {
-      // Clicked second square: draw/toggle arrow from pendingOrigin -> endKey
       const orig = pendingOrigin;
       setPendingOrigin(null);
       toggleShape(orig, endKey);

@@ -108,6 +108,9 @@ export function getStatusInfo(fen: string): GameStatusInfo {
   const turnColor: cg.Color = turn === 'w' ? 'white' : 'black';
   const isCheck = chess.isCheck();
   const checkColor: cg.Color | false = isCheck ? turnColor : false;
+  const checkedKingSquare: cg.Key | null = isCheck
+    ? ((chess.findPiece({ type: 'k', color: turn })[0] as cg.Key | undefined) ?? null)
+    : null;
   const legalMovesCount = chess.moves().length;
 
   let outcome: GameOutcomeType = 'ongoing';
@@ -144,6 +147,7 @@ export function getStatusInfo(fen: string): GameStatusInfo {
     isGameOver,
     isCheck,
     checkColor,
+    checkedKingSquare,
     winner,
     legalMovesCount,
   };

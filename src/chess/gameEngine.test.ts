@@ -111,11 +111,12 @@ test('5. All four promotion choices work and require explicit selection', () => 
   }
 });
 
-test('6. Check and checkmate detection', () => {
+test('6. Check and checkmate detection with exact king square', () => {
   const mateSample = SAMPLE_POSITIONS.find((s) => s.id === 'checkmate')!;
   const s0 = createGameState(mateSample.fen);
+  assert.equal(getStatusInfo(getCurrentFen(s0)).checkedKingSquare, null);
 
-  // Qxf7# is checkmate
+  // Qxf7# is checkmate on f7 attacking e8 king
   const res = makeMove(s0, { from: 'h5', to: 'f7' });
   assert.equal(res.ok, true);
   if (!res.ok) return;
@@ -123,9 +124,20 @@ test('6. Check and checkmate detection', () => {
   assert.equal(status.outcome, 'checkmate');
   assert.equal(status.isCheck, true);
   assert.equal(status.checkColor, 'black');
+  assert.equal(status.checkedKingSquare, 'e8');
   assert.equal(status.isGameOver, true);
   assert.equal(status.winner, 'w');
   assert.equal(getLegalDests(getCurrentFen(res.state)).size, 0);
+
+  // Non-mate check on white king on g1
+  const whiteCheck = importFen('6k1/8/8/8/8/8/5q2/6K1 w - - 0 1');
+  assert.equal(whiteCheck.ok, true);
+  if (whiteCheck.ok) {
+    const wcStatus = getStatusInfo(getCurrentFen(whiteCheck.state));
+    assert.equal(wcStatus.outcome, 'check');
+    assert.equal(wcStatus.checkColor, 'white');
+    assert.equal(wcStatus.checkedKingSquare, 'g1');
+  }
 });
 
 test('7. Stalemate detection', () => {
