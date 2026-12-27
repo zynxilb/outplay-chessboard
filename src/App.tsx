@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { DrawShape } from '@lichess-org/chessground/draw';
 import type * as cg from '@lichess-org/chessground/types';
-import { Globe, History, PenTool, Settings2, SlidersHorizontal } from 'lucide-react';
+import { History, PenTool, Settings2, SlidersHorizontal } from 'lucide-react';
 import {
   clearShapesForCurrentPly,
   createGameState,
@@ -51,7 +51,7 @@ import { playChessSound } from './utils/sound';
 type WorkbenchTab = 'moves' | 'position' | 'annotations' | 'settings';
 
 export default function App() {
-  const [language, setLanguage] = useState<Language>('ar');
+  const language: Language = 'ar';
   const [game, setGame] = useState<GameStateSnapshot>(() => createGameState());
   const [orientation, setOrientation] = useState<cg.Color>('white');
   const [pendingPromotion, setPendingPromotion] = useState<PendingPromotion | null>(null);
@@ -68,13 +68,13 @@ export default function App() {
     soundEnabled: true,
   });
 
-  const t = TRANSLATIONS[language];
+  const t = TRANSLATIONS.ar;
 
-  // Keep <html lang dir> synchronized with active language
+  // Keep <html lang="ar" dir="rtl"> synchronized
   useEffect(() => {
-    document.documentElement.lang = language;
-    document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr';
-  }, [language]);
+    document.documentElement.lang = 'ar';
+    document.documentElement.dir = 'rtl';
+  }, []);
 
   const currentFen = useMemo(() => getCurrentFen(game), [game]);
   const lastMove = useMemo(() => getLastMoveKeys(game), [game]);
@@ -249,55 +249,17 @@ export default function App() {
     { id: 'settings', label: t.tabs.settings, icon: Settings2 },
   ];
 
-  const contentDir = language === 'ar' ? 'rtl' : 'ltr';
+  const contentDir = 'rtl' as const;
 
   return (
     <div className="min-h-screen lg:h-dvh lg:overflow-hidden flex flex-col bg-[#121417] text-[#EEF1F4]">
-      {/* Compact Top Bar */}
-      <header className="shrink-0 border-b border-white/8 bg-[#15181C]">
-        <div className="mx-auto flex max-w-[1400px] items-center justify-between gap-4 px-4 sm:px-6 h-14">
-          <div className="flex items-center gap-2.5 shrink-0">
-            <svg
-              viewBox="0 0 24 24"
-              className="h-5 w-5 text-[#2DBE6C] shrink-0"
-              fill="currentColor"
-              aria-hidden="true"
-            >
-              <path d="M5 3h6v6H5V3zm8 0h6v6h-6V3zM5 11h6v6H5v-6zm8 8v-6h6v6h-6zm-8 0v-2h6v2H5z" opacity="0.25" />
-              <path d="M12 2a2 2 0 0 1 2 2c0 .74-.4 1.39-1 1.73V7h2a1 1 0 0 1 1 1v2h-2v2.5c2.28 1.07 3.75 3.19 3.96 5.5H19a1 1 0 0 1 1 1v2a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1h1.04c.21-2.31 1.68-4.43 3.96-5.5V10H8V8a1 1 0 0 1 1-1h2V5.73A2 2 0 0 1 12 2z" />
-            </svg>
-            <h1 className="text-base sm:text-lg font-bold tracking-tight text-[#EEF1F4] whitespace-nowrap">
-              {t.appName}
-            </h1>
-          </div>
-
-          <div className="flex items-center gap-3 shrink-0">
-            <span className="hidden sm:inline font-mono-tabular text-xs text-[#8B95A5]" dir="ltr">
-              {game.moves.length > 0
-                ? `${Math.min(game.viewIndex + 1, game.moves.length)}/${game.moves.length}`
-                : '0/0'}
-            </span>
-            <button
-              type="button"
-              onClick={() => setLanguage((prev) => (prev === 'ar' ? 'en' : 'ar'))}
-              data-testid="btn-language-toggle"
-              aria-label={t.langToggleAria}
-              className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-white/10 bg-[#21252C] px-3 text-xs font-medium text-[#EEF1F4] transition-colors hover:bg-[#2A2F38] focus-visible:outline-2 focus-visible:outline-[#22A559] whitespace-nowrap"
-            >
-              <Globe className="h-3.5 w-3.5 text-[#2DBE6C]" />
-              <span>{t.langToggle}</span>
-            </button>
-          </div>
-        </div>
-      </header>
-
-      {/* Main Workspace: Left = Chessboard (~58%), Right = 3-Zone Analysis Sidebar (~42%) */}
-      <main className="mx-auto w-full max-w-[1400px] flex-1 lg:min-h-0 px-3 sm:px-5 py-3 sm:py-4 lg:py-3">
+      {/* Full-Viewport Analysis Workspace: Left = Dominant Chessboard (~63%), Right = Compact Sidebar (~37%) */}
+      <main className="w-full flex-1 lg:h-full lg:min-h-0 px-2.5 sm:px-4 py-2.5 lg:py-2.5">
         <div
           dir="ltr"
-          className="grid grid-cols-1 lg:grid-cols-[minmax(0,58fr)_minmax(0,42fr)] lg:h-full lg:min-h-0 items-start lg:items-stretch gap-5"
+          className="grid grid-cols-1 lg:grid-cols-[minmax(0,63fr)_minmax(0,37fr)] lg:h-full lg:min-h-0 items-start lg:items-stretch gap-3.5 lg:gap-4"
         >
-          {/* Left Section: Dominant Centered Square Chessboard */}
+          {/* Left Section: Massive Centered Square Chessboard */}
           <section className="flex flex-col items-center justify-center min-w-0 lg:h-full lg:min-h-0">
             <ChessBoard
               fen={currentFen}

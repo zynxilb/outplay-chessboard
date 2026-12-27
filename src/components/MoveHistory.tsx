@@ -16,7 +16,7 @@ interface MoveHistoryProps {
   onSelectPly: (plyIndex: number) => void;
 }
 
-const ROW_SLOT_PX = 36;
+const ROW_SLOT_PX = 32;
 
 export function MoveHistory({
   moves,
@@ -39,7 +39,7 @@ export function MoveHistory({
 
     const updateRows = (height: number) => {
       if (height <= 0) return;
-      const fit = Math.max(4, Math.floor((height - 32) / ROW_SLOT_PX));
+      const fit = Math.max(4, Math.floor((height - 24) / ROW_SLOT_PX));
       setRowsPerPage(fit);
     };
 
@@ -151,7 +151,7 @@ export function MoveHistory({
             <p className="mt-1 text-xs text-[#7D8796]">{t.history.emptyHint}</p>
           </div>
         ) : (
-          <div className="space-y-1" dir="ltr">
+          <div className="space-y-0.5" dir="ltr">
             <div className="grid grid-cols-[42px_1fr_1fr] items-center gap-1 px-0.5 pb-1 text-[10px] font-medium text-[#6E7785] border-b border-white/6">
               <span>#</span>
               <span className="px-2">{t.whiteName}</span>
@@ -160,6 +160,7 @@ export function MoveHistory({
             {pageWindow.visibleRows.map((row) => (
               <div
                 key={`${row.moveNumber}-${row.white?.ply ?? row.black?.ply}`}
+                data-testid={`move-row-${row.moveNumber}`}
                 className="grid grid-cols-[42px_1fr_1fr] items-center gap-1 text-sm"
               >
                 <span className="font-mono-tabular px-1.5 py-1 text-xs text-[#6E7785] select-none">
@@ -170,7 +171,7 @@ export function MoveHistory({
                     type="button"
                     data-testid={`move-ply-${row.white.ply}`}
                     onClick={() => onSelectPly(row.white!.ply)}
-                    className={`font-mono-tabular flex items-center justify-between rounded-md px-2.5 h-8 text-left text-xs transition-colors ${
+                    className={`font-mono-tabular flex items-center justify-between rounded-md px-2.5 h-[30px] text-left text-xs transition-colors ${
                       viewIndex === row.white.ply
                         ? 'bg-[#22A559] text-[#0D130F] font-semibold'
                         : 'text-[#E5E9F0] hover:bg-white/8'
@@ -184,14 +185,14 @@ export function MoveHistory({
                     ) : null}
                   </button>
                 ) : (
-                  <span className="px-2.5 h-8 flex items-center text-xs text-[#555D6B]">...</span>
+                  <span className="px-2.5 h-[30px] flex items-center text-xs text-[#555D6B]">...</span>
                 )}
                 {row.black ? (
                   <button
                     type="button"
                     data-testid={`move-ply-${row.black.ply}`}
                     onClick={() => onSelectPly(row.black!.ply)}
-                    className={`font-mono-tabular flex items-center justify-between rounded-md px-2.5 h-8 text-left text-xs transition-colors ${
+                    className={`font-mono-tabular flex items-center justify-between rounded-md px-2.5 h-[30px] text-left text-xs transition-colors ${
                       viewIndex === row.black.ply
                         ? 'bg-[#22A559] text-[#0D130F] font-semibold'
                         : 'text-[#E5E9F0] hover:bg-white/8'

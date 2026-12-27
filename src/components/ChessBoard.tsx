@@ -171,10 +171,10 @@ export function ChessBoard({
   const themeClass = `cg-theme-${settings.theme}`;
   const coordClass =
     settings.coordinates === 'outside'
-      ? 'cg-coords-outside pt-3.5 pr-3.5 pb-7 pl-7'
+      ? 'cg-coords-outside pt-1.5 pr-1.5 pb-5 pl-5'
       : settings.coordinates === 'inside'
-        ? 'cg-coords-inside p-2.5'
-        : 'p-2.5';
+        ? 'cg-coords-inside p-1'
+        : 'p-1';
 
   const statusText = formatStatusText(status.outcome, status.turn, status.winner, t);
   const topColor = orientation === 'white' ? 'b' : 'w';
@@ -186,26 +186,12 @@ export function ChessBoard({
   const bottomAdv = bottomColor === 'w' ? materialDiff : -materialDiff;
 
   const boardMeasureClass =
-    'w-full max-w-[min(94vw,640px)] lg:w-[min(100%,calc(100dvh-164px))] lg:max-w-[740px]';
+    'w-full max-w-[min(96vw,640px)] lg:w-[min(100%,calc(100dvh-76px))] lg:max-w-none';
 
   return (
     <div dir={dir} className="flex flex-col items-center w-full">
-      {/* Compact status bar above the board */}
-      <div className={`mb-2 flex ${boardMeasureClass} flex-wrap items-center justify-between gap-2 px-1`}>
-        <div
-          data-testid="game-status-text"
-          className={`flex shrink-0 items-center gap-2 text-sm font-semibold whitespace-nowrap ${
-            status.outcome === 'checkmate'
-              ? 'text-[#F87171]'
-              : status.outcome === 'check'
-                ? 'text-[#FBBF24]'
-                : status.isGameOver
-                  ? 'text-[#FBBF24]'
-                  : 'text-[#EEF1F4]'
-          }`}
-        >
-          <span>{statusText}</span>
-        </div>
+      {/* Slim top player & status strip */}
+      <div className={`mb-1 flex ${boardMeasureClass} items-center justify-between gap-2 px-0.5 min-h-[24px]`}>
         <CapturedStrip
           pieces={topPieces}
           advantage={topAdv}
@@ -213,13 +199,27 @@ export function ChessBoard({
           sideName={topColor === 'w' ? t.whiteName : t.blackName}
           isTurn={!status.isGameOver && status.turn === topColor}
         />
+        <div
+          data-testid="game-status-text"
+          className={`flex shrink-0 items-center gap-1.5 text-xs font-semibold whitespace-nowrap ${
+            status.outcome === 'checkmate'
+              ? 'text-[#F87171]'
+              : status.outcome === 'check'
+                ? 'text-[#FBBF24]'
+                : status.isGameOver
+                  ? 'text-[#FBBF24]'
+                  : 'text-[#B8C1CE]'
+          }`}
+        >
+          <span>{statusText}</span>
+        </div>
       </div>
 
       {/* Main Chessground Square Container */}
       <div
         data-testid="chessboard-shell"
         data-check-square={status.checkedKingSquare ?? ''}
-        className={`relative ${boardMeasureClass} aspect-square rounded-xl border border-white/10 bg-[#1A1D22] shadow-[0_18px_48px_rgba(0,0,0,0.48)] ${themeClass} ${coordClass} cg-board-shell`}
+        className={`relative ${boardMeasureClass} aspect-square rounded-lg border border-white/10 bg-[#16191D] ${themeClass} ${coordClass} cg-board-shell`}
       >
         <ChessgroundAdapter
           fen={fen}
@@ -252,8 +252,8 @@ export function ChessBoard({
         )}
       </div>
 
-      {/* Bottom player material & turn strip */}
-      <div className={`mt-2 flex ${boardMeasureClass} flex-wrap items-center justify-between gap-2 px-1`}>
+      {/* Slim bottom player material & turn strip */}
+      <div className={`mt-1 flex ${boardMeasureClass} items-center justify-between gap-2 px-0.5 min-h-[24px]`}>
         <CapturedStrip
           pieces={bottomPieces}
           advantage={bottomAdv}
@@ -261,9 +261,6 @@ export function ChessBoard({
           sideName={bottomColor === 'w' ? t.whiteName : t.blackName}
           isTurn={!status.isGameOver && status.turn === bottomColor}
         />
-        <span className="text-xs text-[#7D8796] whitespace-nowrap">
-          {orientation === 'white' ? t.settings.whiteBottom : t.settings.blackBottom}
-        </span>
       </div>
     </div>
   );

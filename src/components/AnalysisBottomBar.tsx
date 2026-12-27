@@ -168,14 +168,14 @@ export function AnalysisBottomBar({
       </div>
 
       {/* Essential Board & Game Actions */}
-      <div className="flex flex-wrap items-center justify-between gap-1.5 border-t border-white/8 pt-2">
-        <div className="flex flex-wrap items-center gap-1.5">
+      <div className="flex flex-wrap items-center justify-between gap-1 border-t border-white/8 pt-2">
+        <div className="flex flex-wrap items-center gap-1">
           <button
             type="button"
             onClick={onNewGame}
             data-testid="btn-new-game"
             title={t.controls.newGame}
-            className="inline-flex h-8 items-center gap-1 rounded-lg border border-white/10 bg-[#21252C] px-2.5 text-[11px] font-medium text-[#EEF1F4] transition-colors hover:bg-[#2A2F38] focus-visible:outline-2 focus-visible:outline-[#22A559] whitespace-nowrap"
+            className="inline-flex h-8 items-center gap-1 rounded-lg border border-white/10 bg-[#21252C] px-2 text-[11px] font-medium text-[#EEF1F4] transition-colors hover:bg-[#2A2F38] focus-visible:outline-2 focus-visible:outline-[#22A559] whitespace-nowrap"
           >
             <Plus className="h-3.5 w-3.5 text-[#2DBE6C]" />
             <span>{t.controls.newGame}</span>
@@ -187,7 +187,7 @@ export function AnalysisBottomBar({
             disabled={!hasMoves}
             data-testid="btn-reset-position"
             title={t.controls.resetPosition}
-            className="inline-flex h-8 items-center gap-1 rounded-lg border border-white/10 bg-[#21252C] px-2.5 text-[11px] font-medium text-[#EEF1F4] transition-colors hover:bg-[#2A2F38] disabled:opacity-40 disabled:pointer-events-none focus-visible:outline-2 focus-visible:outline-[#22A559] whitespace-nowrap"
+            className="inline-flex h-8 items-center gap-1 rounded-lg border border-white/10 bg-[#21252C] px-2 text-[11px] font-medium text-[#EEF1F4] transition-colors hover:bg-[#2A2F38] disabled:opacity-40 disabled:pointer-events-none focus-visible:outline-2 focus-visible:outline-[#22A559] whitespace-nowrap"
           >
             <RotateCcw className="h-3.5 w-3.5 text-[#9AA4B2]" />
             <span>{t.controls.resetPosition}</span>
@@ -200,7 +200,7 @@ export function AnalysisBottomBar({
             data-testid="btn-undo"
             aria-label={t.controls.undo}
             title={t.controls.undo}
-            className="inline-flex h-8 items-center gap-1 rounded-lg border border-white/10 bg-[#21252C] px-2.5 text-[11px] font-medium text-[#EEF1F4] transition-colors hover:bg-[#2A2F38] disabled:opacity-40 disabled:pointer-events-none focus-visible:outline-2 focus-visible:outline-[#22A559] whitespace-nowrap"
+            className="inline-flex h-8 items-center gap-1 rounded-lg border border-white/10 bg-[#21252C] px-2 text-[11px] font-medium text-[#EEF1F4] transition-colors hover:bg-[#2A2F38] disabled:opacity-40 disabled:pointer-events-none focus-visible:outline-2 focus-visible:outline-[#22A559] whitespace-nowrap"
           >
             <Undo2 className="h-3.5 w-3.5 text-[#9AA4B2]" />
             <span>{t.controls.undo}</span>
@@ -213,7 +213,7 @@ export function AnalysisBottomBar({
             data-testid="btn-redo"
             aria-label={t.controls.redo}
             title={t.controls.redo}
-            className="inline-flex h-8 items-center gap-1 rounded-lg border border-white/10 bg-[#21252C] px-2.5 text-[11px] font-medium text-[#EEF1F4] transition-colors hover:bg-[#2A2F38] disabled:opacity-40 disabled:pointer-events-none focus-visible:outline-2 focus-visible:outline-[#22A559] whitespace-nowrap"
+            className="inline-flex h-8 items-center gap-1 rounded-lg border border-white/10 bg-[#21252C] px-2 text-[11px] font-medium text-[#EEF1F4] transition-colors hover:bg-[#2A2F38] disabled:opacity-40 disabled:pointer-events-none focus-visible:outline-2 focus-visible:outline-[#22A559] whitespace-nowrap"
           >
             <Redo2 className="h-3.5 w-3.5 text-[#9AA4B2]" />
             <span>{t.controls.redo}</span>
@@ -224,7 +224,7 @@ export function AnalysisBottomBar({
           type="button"
           onClick={onFlipBoard}
           data-testid="btn-flip-board"
-          className="inline-flex h-8 items-center gap-1 rounded-lg border border-[#22A559]/40 bg-[#22A559]/15 px-2.5 text-[11px] font-semibold text-[#5EE094] transition-colors hover:bg-[#22A559]/25 focus-visible:outline-2 focus-visible:outline-[#22A559] whitespace-nowrap"
+          className="inline-flex h-8 items-center gap-1 rounded-lg border border-[#22A559]/40 bg-[#22A559]/15 px-2 text-[11px] font-semibold text-[#5EE094] transition-colors hover:bg-[#22A559]/25 focus-visible:outline-2 focus-visible:outline-[#22A559] whitespace-nowrap"
         >
           <ArrowUpDown className="h-3.5 w-3.5" />
           <span>{t.controls.flipBoard}</span>

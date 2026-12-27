@@ -2,5 +2,7 @@
   "name": "Chessground Lab",
   "description": "Standalone professional chessboard playground powered by Lichess Chessground and chess.js with Arabic RTL and English support.",
   "requestFramePermissions": [],
-  "majorCapabilities": []
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
 }
