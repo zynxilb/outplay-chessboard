@@ -82,8 +82,8 @@ export function PositionControls({
     <div className="space-y-5">
       {/* Sample Positions */}
       <div>
-        <div className="mb-2 text-xs font-medium text-[#B8C1CE]">{t.position.samplesTitle}</div>
-        <div className="grid grid-cols-1 gap-1.5">
+        <div className="mb-2.5 text-xs font-semibold text-white/80">{t.position.samplesTitle}</div>
+        <div className="space-y-1">
           {SAMPLE_POSITIONS.map((sample) => {
             const meta = t.samples[sample.id];
             return (
@@ -96,10 +96,10 @@ export function PositionControls({
                   setPgnFeedback(null);
                   onLoadSample(sample);
                 }}
-                className="flex flex-col items-start rounded-lg border border-white/8 bg-[#21252C] px-3 py-2 text-start transition-colors hover:border-[#D99B26]/50 hover:bg-[#272C35] focus-visible:outline-2 focus-visible:outline-[#22A559]"
+                className="flex w-full min-h-[44px] flex-col items-start justify-center rounded-[10px] bg-white/[0.03] px-3 py-2 text-start transition-colors hover:bg-white/[0.07] focus-visible:outline-2 focus-visible:outline-[#E53034]"
               >
-                <span className="text-xs font-semibold text-[#F5C76B]">{meta?.label ?? sample.id}</span>
-                {meta?.hint && <span className="mt-0.5 text-[11px] text-[#8B95A5]">{meta.hint}</span>}
+                <span className="text-xs font-semibold text-white">{meta?.label ?? sample.id}</span>
+                {meta?.hint && <span className="mt-0.5 text-[11px] text-white/60">{meta.hint}</span>}
               </button>
             );
           })}
@@ -107,8 +107,8 @@ export function PositionControls({
       </div>
 
       {/* FEN Import / Export */}
-      <form onSubmit={handleFenImport} className="space-y-2 border-t border-white/8 pt-4">
-        <label htmlFor="fen-input" className="block text-xs font-medium text-[#B8C1CE]">
+      <form onSubmit={handleFenImport} className="space-y-2.5 border-t border-white/[0.06] pt-5">
+        <label htmlFor="fen-input" className="block text-xs font-semibold text-white/80">
           {t.position.fenTitle}
         </label>
         <input
@@ -121,27 +121,27 @@ export function PositionControls({
             if (fenFeedback) setFenFeedback(null);
           }}
           placeholder={t.position.fenPlaceholder}
-          className="font-mono-tabular w-full rounded-lg border border-white/10 bg-[#14171B] px-3 py-2 text-xs text-[#EEF1F4] placeholder:text-[#5C6573] focus:border-[#22A559] focus:outline-none"
+          className="font-mono-tabular w-full rounded-[10px] border border-white/[0.08] bg-black/40 px-3 py-2 text-xs text-white placeholder:text-white/40 focus:border-white/30 focus:outline-none min-h-[42px]"
         />
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-col gap-2">
           <button
             type="submit"
             data-testid="btn-import-fen"
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#22A559] px-3 text-xs font-semibold text-[#0D130F] transition-colors hover:bg-[#29B866]"
+            className="inline-flex w-full min-h-[40px] lg:min-h-[36px] items-center justify-center gap-1.5 rounded-[10px] border border-white/[0.14] bg-white/[0.06] px-3 text-xs font-semibold text-white transition-colors hover:bg-white/[0.12] focus-visible:outline-2 focus-visible:outline-[#E53034]"
           >
-            <Upload className="h-3.5 w-3.5" />
+            <Upload className="h-3.5 w-3.5 text-white/75" strokeWidth={1.75} />
             <span>{t.position.importFen}</span>
           </button>
           <button
             type="button"
             data-testid="btn-copy-fen"
             onClick={() => copyToClipboard(currentFen, 'fen')}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-white/10 bg-[#21252C] px-3 text-xs font-medium text-[#D1D7E0] transition-colors hover:bg-[#2A2F38]"
+            className="inline-flex w-full min-h-[40px] lg:min-h-[36px] items-center justify-center gap-1.5 rounded-[10px] bg-transparent px-3 text-xs font-medium text-white/60 transition-colors hover:bg-white/[0.05] hover:text-white focus-visible:outline-2 focus-visible:outline-[#E53034]"
           >
             {copiedKey === 'fen' ? (
-              <Check className="h-3.5 w-3.5 text-[#2DBE6C]" />
+              <Check className="h-3.5 w-3.5 text-[#E53034]" strokeWidth={1.75} />
             ) : (
-              <Copy className="h-3.5 w-3.5 text-[#9AA4B2]" />
+              <Copy className="h-3.5 w-3.5" strokeWidth={1.75} />
             )}
             <span>{copiedKey === 'fen' ? t.position.copied : t.position.copyFen}</span>
           </button>
@@ -150,7 +150,7 @@ export function PositionControls({
           <p
             data-testid="fen-feedback"
             role="status"
-            className={`text-xs ${fenFeedback.type === 'ok' ? 'text-[#4ADE80]' : 'text-[#F87171]'}`}
+            className={`text-xs ${fenFeedback.type === 'ok' ? 'text-[#ECE0D1]' : 'text-[#E53034]'}`}
           >
             {fenFeedback.msg}
           </p>
@@ -158,8 +158,8 @@ export function PositionControls({
       </form>
 
       {/* PGN Import / Export */}
-      <form onSubmit={handlePgnImport} className="space-y-2 border-t border-white/8 pt-4">
-        <label htmlFor="pgn-input" className="block text-xs font-medium text-[#B8C1CE]">
+      <form onSubmit={handlePgnImport} className="space-y-2.5 border-t border-white/[0.06] pt-5">
+        <label htmlFor="pgn-input" className="block text-xs font-semibold text-white/80">
           {t.position.pgnTitle}
         </label>
         <textarea
@@ -172,45 +172,47 @@ export function PositionControls({
             if (pgnFeedback) setPgnFeedback(null);
           }}
           placeholder={t.position.pgnPlaceholder}
-          className="font-mono-tabular w-full rounded-lg border border-white/10 bg-[#14171B] px-3 py-2 text-xs text-[#EEF1F4] placeholder:text-[#5C6573] focus:border-[#22A559] focus:outline-none chess-scroll"
+          className="font-mono-tabular w-full rounded-[10px] border border-white/[0.08] bg-black/40 px-3 py-2 text-xs text-white placeholder:text-white/40 focus:border-white/30 focus:outline-none chess-scroll"
         />
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="space-y-2">
           <button
             type="submit"
             data-testid="btn-import-pgn"
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#22A559] px-3 text-xs font-semibold text-[#0D130F] transition-colors hover:bg-[#29B866]"
+            className="inline-flex w-full min-h-[40px] lg:min-h-[36px] items-center justify-center gap-1.5 rounded-[10px] border border-white/[0.14] bg-white/[0.06] px-3 text-xs font-semibold text-white transition-colors hover:bg-white/[0.12] focus-visible:outline-2 focus-visible:outline-[#E53034]"
           >
-            <Upload className="h-3.5 w-3.5" />
+            <Upload className="h-3.5 w-3.5 text-white/75" strokeWidth={1.75} />
             <span>{t.position.importPgn}</span>
           </button>
-          <button
-            type="button"
-            data-testid="btn-copy-pgn"
-            onClick={() => copyToClipboard(currentPgn, 'pgn')}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-white/10 bg-[#21252C] px-3 text-xs font-medium text-[#D1D7E0] transition-colors hover:bg-[#2A2F38]"
-          >
-            {copiedKey === 'pgn' ? (
-              <Check className="h-3.5 w-3.5 text-[#2DBE6C]" />
-            ) : (
-              <Copy className="h-3.5 w-3.5 text-[#9AA4B2]" />
-            )}
-            <span>{copiedKey === 'pgn' ? t.position.copied : t.position.copyPgn}</span>
-          </button>
-          <button
-            type="button"
-            data-testid="btn-download-pgn"
-            onClick={handleDownloadPgn}
-            className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-white/10 bg-[#21252C] px-3 text-xs font-medium text-[#D1D7E0] transition-colors hover:bg-[#2A2F38]"
-          >
-            <Download className="h-3.5 w-3.5 text-[#9AA4B2]" />
-            <span>{t.position.downloadPgn}</span>
-          </button>
+          <div className="grid grid-cols-2 gap-1.5">
+            <button
+              type="button"
+              data-testid="btn-copy-pgn"
+              onClick={() => copyToClipboard(currentPgn, 'pgn')}
+              className="inline-flex min-h-[38px] lg:min-h-[34px] items-center justify-center gap-1.5 rounded-[10px] bg-transparent px-3 text-xs font-medium text-white/60 transition-colors hover:bg-white/[0.05] hover:text-white focus-visible:outline-2 focus-visible:outline-[#E53034]"
+            >
+              {copiedKey === 'pgn' ? (
+                <Check className="h-3.5 w-3.5 text-[#E53034]" strokeWidth={1.75} />
+              ) : (
+                <Copy className="h-3.5 w-3.5" strokeWidth={1.75} />
+              )}
+              <span>{copiedKey === 'pgn' ? t.position.copied : t.position.copyPgn}</span>
+            </button>
+            <button
+              type="button"
+              data-testid="btn-download-pgn"
+              onClick={handleDownloadPgn}
+              className="inline-flex min-h-[38px] lg:min-h-[34px] items-center justify-center gap-1.5 rounded-[10px] bg-transparent px-3 text-xs font-medium text-white/60 transition-colors hover:bg-white/[0.05] hover:text-white focus-visible:outline-2 focus-visible:outline-[#E53034]"
+            >
+              <Download className="h-3.5 w-3.5" strokeWidth={1.75} />
+              <span>{t.position.downloadPgn}</span>
+            </button>
+          </div>
         </div>
         {pgnFeedback && (
           <p
             data-testid="pgn-feedback"
             role="status"
-            className={`text-xs ${pgnFeedback.type === 'ok' ? 'text-[#4ADE80]' : 'text-[#F87171]'}`}
+            className={`text-xs ${pgnFeedback.type === 'ok' ? 'text-[#ECE0D1]' : 'text-[#E53034]'}`}
           >
             {pgnFeedback.msg}
           </p>

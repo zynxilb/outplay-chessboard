@@ -9,6 +9,7 @@ import type {
 
 export interface TranslationBundle {
   appName: string;
+  backToDashboard: string;
   langToggle: string;
   langToggleAria: string;
   boardAria: string;
@@ -140,6 +141,7 @@ export interface TranslationBundle {
 export const TRANSLATIONS: Record<Language, TranslationBundle> = {
   ar: {
     appName: 'مختبر رقعة الشطرنج',
+    backToDashboard: 'العودة إلى لوحة التحكم',
     langToggle: 'English',
     langToggleAria: 'التبديل إلى اللغة الإنجليزية',
     boardAria: 'رقعة الشطرنج التفاعلية',
@@ -315,6 +317,7 @@ export const TRANSLATIONS: Record<Language, TranslationBundle> = {
   },
   en: {
     appName: 'Chessground Lab',
+    backToDashboard: 'Back to Dashboard',
     langToggle: 'العربية',
     langToggleAria: 'Switch to Arabic',
     boardAria: 'Interactive chessboard',

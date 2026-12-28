@@ -91,18 +91,19 @@ export function PromotionDialog({ color, t, onSelect, onCancel }: PromotionDialo
       aria-modal="true"
       aria-label={t.promotion.title}
       data-testid="promotion-dialog"
-      className="absolute inset-0 z-30 flex items-center justify-center bg-black/65 p-4"
+      className="absolute inset-0 z-30 flex items-center justify-center rounded-[12px] bg-[#080808]/80 p-4"
     >
-      <div className="w-full max-w-xs rounded-xl border border-white/15 bg-[#1C2026] p-4 shadow-2xl">
+      <div className="w-full max-w-xs rounded-[16px] border border-white/[0.08] bg-[#0F1015] p-5 shadow-[0_24px_60px_rgba(0,0,0,0.6)]">
         <div className="mb-3 flex items-center justify-between gap-2">
-          <h3 className="text-sm font-semibold text-[#EEF1F4]">{t.promotion.title}</h3>
+          <h3 className="text-sm font-bold text-white">{t.promotion.title}</h3>
           <button
             type="button"
             onClick={onCancel}
             aria-label={t.promotion.cancel}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[#9AA4B2] transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-[#22A559]"
+            title={t.promotion.cancel}
+            className="inline-flex h-11 w-11 lg:h-8 lg:w-8 items-center justify-center rounded-[12px] text-white/60 transition-colors hover:bg-white/[0.08] hover:text-white focus-visible:outline-2 focus-visible:outline-[#E53034]"
           >
-            <X className="h-4 w-4" />
+            <X className="h-4 w-4" strokeWidth={1.75} />
           </button>
         </div>
 
@@ -113,7 +114,7 @@ export function PromotionDialog({ color, t, onSelect, onCancel }: PromotionDialo
               type="button"
               data-testid={`promote-${piece}`}
               onClick={() => onSelect(piece)}
-              className="flex flex-col items-center justify-center gap-1.5 rounded-lg border border-white/10 bg-[#252A32] py-3 px-3 text-xs font-medium text-[#EEF1F4] transition-colors hover:border-[#22A559] hover:bg-[#22A559]/15 focus-visible:outline-2 focus-visible:outline-[#22A559] min-h-[44px]"
+              className="flex flex-col items-center justify-center gap-1.5 rounded-[12px] border border-white/[0.08] bg-white/[0.04] py-3 px-3 text-xs font-medium text-white transition-colors hover:border-[#E53034]/75 hover:bg-[#E53034]/15 focus-visible:outline-2 focus-visible:outline-[#E53034] min-h-[44px]"
             >
               <PieceSvg piece={piece} color={color} />
               <span>{t.promotion.pieces[piece]}</span>

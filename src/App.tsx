@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState, type MouseEvent } from 'react';
 import type { DrawShape } from '@lichess-org/chessground/draw';
 import type * as cg from '@lichess-org/chessground/types';
-import { History, PenTool, Settings2, SlidersHorizontal } from 'lucide-react';
+import { ArrowRight, History, PenTool, Settings2, SlidersHorizontal } from 'lucide-react';
 import {
   clearShapesForCurrentPly,
   createGameState,
@@ -61,7 +61,7 @@ export default function App() {
   const [boardSyncNonce, setBoardSyncNonce] = useState(0);
   const [settings, setSettings] = useState<BoardSettings>({
     theme: 'walnut',
-    coordinates: 'outside',
+    coordinates: 'inside',
     showLegalDests: true,
     highlightLastMove: true,
     animationEnabled: true,
@@ -177,6 +177,13 @@ export default function App() {
     setOrientation((prev) => (prev === 'white' ? 'black' : 'white'));
   }, []);
 
+  const handleBackToDashboard = useCallback((e: MouseEvent<HTMLAnchorElement>) => {
+    if (window.history.length > 1) {
+      e.preventDefault();
+      window.history.back();
+    }
+  }, []);
+
   const handleImportFen = useCallback((fen: string) => {
     const res = importFen(fen);
     if (!res.ok) {
@@ -252,15 +259,15 @@ export default function App() {
   const contentDir = 'rtl' as const;
 
   return (
-    <div className="min-h-dvh lg:h-dvh lg:min-h-0 flex flex-col bg-[#121417] text-[#EEF1F4]">
+    <div className="min-h-dvh lg:h-dvh lg:min-h-0 flex flex-col bg-[#080808] text-white">
       {/* Full-Viewport Analysis Workspace: Left = Dominant Chessboard (~63%), Right = Compact Sidebar (~37%) */}
       <main className="w-full flex-1 min-w-0 lg:h-full lg:min-h-0 px-2.5 sm:px-4 py-2.5 lg:py-2">
         <div
           dir="ltr"
           className="grid grid-cols-1 lg:grid-cols-[minmax(0,63fr)_minmax(0,37fr)] lg:h-full lg:min-h-0 items-start lg:items-stretch gap-3.5 lg:gap-4"
         >
-          {/* Left Section: Massive Centered Square Chessboard */}
-          <section className="flex flex-col items-center justify-center min-w-0 lg:h-full lg:min-h-0">
+          {/* Left Section: Massive Centered Square Chessboard with Subtle Dark Vignette */}
+          <section className="board-vignette-stage flex flex-col items-center justify-center min-w-0 lg:h-full lg:min-h-0 rounded-[16px]">
             <ChessBoard
               fen={currentFen}
               orientation={orientation}
@@ -285,53 +292,67 @@ export default function App() {
             />
           </section>
 
-          {/* Right Section: 3-Area Analysis Sidebar (Explanation -> Move List -> Eval & Navigation) */}
+          {/* Right Section: OUTPLAY Side Panel matching Game Review reference (#0B0C10) */}
           <aside
             dir={contentDir}
-            className="w-full min-w-0 lg:h-full lg:min-h-0 lg:overflow-y-auto chess-scroll flex flex-col gap-2.5"
+            className="w-full min-w-0 lg:h-full lg:min-h-0 flex flex-col gap-4 rounded-[16px] border border-white/[0.06] bg-[#0B0C10] p-5 lg:overflow-hidden"
           >
-            {/* Compact Utility Section Switcher */}
-            <nav
-              className="shrink-0 grid grid-cols-4 rounded-xl border border-white/10 bg-[#1A1D22] p-1 gap-1"
-              aria-label="Workbench sections"
-            >
-              {tabItems.map((tab) => {
-                const Icon = tab.icon;
-                const active = activeTab === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    data-testid={`tab-${tab.id}`}
-                    aria-pressed={active}
-                    onClick={() => setActiveTab(tab.id)}
-                    className={`inline-flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 rounded-lg py-1.5 px-1.5 sm:px-2 text-[11px] sm:text-xs font-medium transition-colors whitespace-nowrap min-h-[36px] ${
-                      active
-                        ? 'bg-[#252A32] text-[#EEF1F4] shadow-sm'
-                        : 'text-[#8B95A5] hover:text-[#CBD2DC] hover:bg-white/5'
-                    }`}
-                  >
-                    <Icon className={`h-3.5 w-3.5 shrink-0 ${active ? 'text-[#2DBE6C]' : ''}`} />
-                    <span className="truncate">{tab.label}</span>
-                  </button>
-                );
-              })}
-            </nav>
+            {/* Panel Header: Compact Tabs (right) + Quiet Return to Dashboard link (left) */}
+            <header className="shrink-0 flex items-center justify-between gap-2">
+              {/* Compact Icon-Only Segmented Tabs */}
+              <nav
+                className="shrink-0 inline-flex w-fit items-center gap-1 rounded-[10px] bg-white/[0.04] p-1"
+                aria-label="Workbench sections"
+              >
+                {tabItems.map((tab) => {
+                  const Icon = tab.icon;
+                  const active = activeTab === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      data-testid={`tab-${tab.id}`}
+                      aria-pressed={active}
+                      aria-label={tab.label}
+                      title={tab.label}
+                      onClick={() => setActiveTab(tab.id)}
+                      className={`inline-flex h-8 w-8 items-center justify-center rounded-[7px] transition-colors focus-visible:outline-2 focus-visible:outline-[#E53034] ${
+                        active
+                          ? 'bg-white/[0.12] text-white'
+                          : 'text-white/55 hover:text-white hover:bg-white/[0.05]'
+                      }`}
+                    >
+                      <Icon className="h-4 w-4 shrink-0" strokeWidth={1.75} />
+                    </button>
+                  );
+                })}
+              </nav>
 
-            {/* Area A (Top) + Area B (Middle) */}
+              <a
+                href="/"
+                data-testid="btn-back-dashboard"
+                onClick={handleBackToDashboard}
+                title={t.backToDashboard}
+                className="min-w-0 inline-flex items-center gap-1.5 rounded-[8px] px-2.5 py-1.5 text-xs font-medium text-white/55 transition-colors hover:bg-white/[0.05] hover:text-white focus-visible:outline-2 focus-visible:outline-[#E53034]"
+              >
+                <ArrowRight className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
+                <span className="truncate">{t.backToDashboard}</span>
+              </a>
+            </header>
+
+            {/* Main Panel Body: Separated by spacing & hairline dividers only (no nested cards) */}
             {activeTab === 'moves' ? (
-              <div className="flex flex-1 min-h-0 flex-col gap-2.5">
+              <div className="flex flex-1 min-h-0 flex-col gap-5">
                 <MoveAnalysisCard
                   activeMove={activeMove}
                   status={status}
-                  materialDiff={captured.materialDiff}
                   isViewingPast={isViewingPast}
                   language={language}
                   t={t}
                   onReturnToLatest={() => setGame((prev) => goToLatest(prev))}
                 />
 
-                <div className="flex-1 lg:min-h-0">
+                <div className="flex-1 min-h-0">
                   <MoveHistory
                     moves={game.moves}
                     viewIndex={game.viewIndex}
@@ -342,7 +363,7 @@ export default function App() {
                 </div>
               </div>
             ) : (
-              <div className="flex-1 lg:min-h-0 lg:overflow-y-auto chess-scroll rounded-xl border border-white/10 bg-[#1A1D22] p-4">
+              <div className="flex-1 min-h-0 overflow-y-auto chess-scroll border-t border-white/[0.06] pt-5 pe-1">
                 {activeTab === 'position' && (
                   <PositionControls
                     currentFen={currentFen}
@@ -379,7 +400,7 @@ export default function App() {
               </div>
             )}
 
-            {/* Area C (Bottom): Material Evaluation + Move Navigation + Board Actions */}
+            {/* Area C (Bottom): Material Evaluation + Segmented Nav + Ghost Actions + Primary CTA */}
             <AnalysisBottomBar
               materialDiff={captured.materialDiff}
               viewIndex={game.viewIndex}
@@ -398,6 +419,7 @@ export default function App() {
               onUndo={handleUndo}
               onRedo={handleRedo}
               onFlipBoard={handleFlipBoard}
+              onOpenSettings={() => setActiveTab('settings')}
             />
           </aside>
         </div>

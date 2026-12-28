@@ -13,7 +13,6 @@ import type { GameMoveRecord, GameStatusInfo, Language } from '../types/chess';
 interface MoveAnalysisCardProps {
   activeMove: GameMoveRecord | null;
   status: GameStatusInfo;
-  materialDiff: number;
   isViewingPast: boolean;
   language: Language;
   t: TranslationBundle;
@@ -21,15 +20,15 @@ interface MoveAnalysisCardProps {
 }
 
 const CATEGORY_STYLE: Record<MoveCategory, string> = {
-  initial: 'text-[#8B95A5]',
-  standard: 'text-[#CBD2DC]',
-  castle: 'text-[#60A5FA]',
-  capture: 'text-[#F5C76B]',
-  promotion: 'text-[#34D399]',
-  check: 'text-[#FBBF24]',
-  checkmate: 'text-[#F87171]',
-  stalemate: 'text-[#FBBF24]',
-  draw: 'text-[#FBBF24]',
+  initial: 'bg-[#1D2029] text-white',
+  standard: 'bg-[#0097A7] text-white',
+  castle: 'bg-[#0097A7] text-white',
+  capture: 'bg-[#0097A7] text-white',
+  promotion: 'bg-[#0097A7] text-white',
+  check: 'bg-[#E53034] text-white',
+  checkmate: 'bg-[#B91C1C] text-white',
+  stalemate: 'bg-[#374151] text-white',
+  draw: 'bg-[#374151] text-white',
 };
 
 function buildExplanationText(
@@ -87,7 +86,6 @@ function buildExplanationText(
 export function MoveAnalysisCard({
   activeMove,
   status,
-  materialDiff,
   isViewingPast,
   language,
   t,
@@ -104,13 +102,6 @@ export function MoveAnalysisCard({
       ? t.turnWhite
       : t.turnBlack;
 
-  const materialText =
-    materialDiff === 0
-      ? '0'
-      : materialDiff > 0
-        ? `+${materialDiff}`
-        : `${materialDiff}`;
-
   const summary = buildExplanationText(activeMove, status, language, t);
 
   const tacticalWarning =
@@ -126,86 +117,65 @@ export function MoveAnalysisCard({
     <section
       data-testid="move-analysis-card"
       aria-label={t.analysis.cardTitle}
-      className="shrink-0 rounded-xl border border-white/10 bg-[#1A1D22] px-3.5 py-3 shadow-sm"
+      className="shrink-0 rounded-[20px] bg-white px-5 py-4 text-[#14151A] shadow-[0_10px_28px_rgba(0,0,0,0.35)]"
     >
-      {/* Card Header: Move Title + Metadata + Material Delta */}
-      <div className="flex items-baseline justify-between gap-2">
-        <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-0.5">
-          <span
-            data-testid="analysis-move-title"
-            dir={activeMove ? 'ltr' : undefined}
-            className="font-mono-tabular inline-block [unicode-bidi:isolate] text-base font-bold text-[#EEF1F4] whitespace-nowrap"
-          >
-            {moveTitle}
-          </span>
-          <span className="text-xs text-[#7D8796]" aria-hidden="true">
-            ·
-          </span>
-          <span className="text-xs font-medium text-[#B8C1CE] whitespace-nowrap">
-            {sideLabel}
-          </span>
-          <span className="text-xs text-[#7D8796]" aria-hidden="true">
-            ·
-          </span>
-          <span
-            data-testid="analysis-move-category"
-            className={`inline-flex items-center gap-1 text-xs font-semibold whitespace-nowrap ${CATEGORY_STYLE[category]}`}
-          >
-            {category === 'checkmate' ? (
-              <Crown className="h-3.5 w-3.5 shrink-0" />
-            ) : category === 'check' ? (
-              <ShieldAlert className="h-3.5 w-3.5 shrink-0" />
-            ) : category === 'promotion' ? (
-              <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
-            ) : (
-              <Info className="h-3.5 w-3.5 shrink-0 opacity-75" />
-            )}
-            <span>{categoryLabel}</span>
-          </span>
-        </div>
+      {/* Top Pill Row: Colored Category Pill + Dark Move Title Pill */}
+      <div className="flex flex-wrap items-center gap-2">
+        <span
+          data-testid="analysis-move-category"
+          className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-bold whitespace-nowrap ${CATEGORY_STYLE[category]}`}
+        >
+          {category === 'checkmate' ? (
+            <Crown className="h-3.5 w-3.5 shrink-0" strokeWidth={2} />
+          ) : category === 'check' ? (
+            <ShieldAlert className="h-3.5 w-3.5 shrink-0" strokeWidth={2} />
+          ) : category === 'promotion' ? (
+            <CheckCircle2 className="h-3.5 w-3.5 shrink-0" strokeWidth={2} />
+          ) : (
+            <Info className="h-3.5 w-3.5 shrink-0 opacity-90" strokeWidth={2} />
+          )}
+          <span>{categoryLabel}</span>
+        </span>
 
-        <div className="flex shrink-0 items-center gap-1.5 text-xs text-[#8B95A5]">
-          <span className="hidden sm:inline">{t.analysis.materialLabel}:</span>
-          <span
-            dir="ltr"
-            data-testid="analysis-material-score"
-            className={`font-mono-tabular font-semibold ${
-              materialDiff > 0
-                ? 'text-[#5EE094]'
-                : materialDiff < 0
-                  ? 'text-[#F5C76B]'
-                  : 'text-[#CBD2DC]'
-            }`}
-          >
-            {materialText}
-          </span>
-        </div>
+        <h1
+          data-testid="analysis-move-title"
+          dir={activeMove ? 'ltr' : undefined}
+          className="font-mono-tabular inline-flex items-center rounded-full bg-[#14151A] px-3.5 py-1 text-xs font-bold text-white whitespace-nowrap [unicode-bidi:isolate]"
+        >
+          {moveTitle}
+        </h1>
+
+        <span className="text-xs font-medium text-[#14151A]/55 whitespace-nowrap">
+          {sideLabel}
+        </span>
       </div>
 
-      {/* Natural Explanation */}
+      {/* Natural Arabic Explanation: 15px with 1.8 line-height */}
       <p
         data-testid="analysis-move-summary"
-        className="mt-1.5 text-xs leading-relaxed text-[#B8C1CE]"
+        className="mt-3 text-[15px] font-medium leading-[1.8] text-[#14151A]"
       >
         {summary}
       </p>
 
-      {/* Secondary Context: Tactical warning or Historical preview action */}
+      {/* Secondary Context: Tactical warning or quiet outline return-to-latest button */}
       {(tacticalWarning || isViewingPast) && (
-        <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-white/8 pt-2">
+        <div className="mt-3 space-y-2 border-t border-black/10 pt-2.5">
           {tacticalWarning ? (
             <div
-              className={`flex min-w-0 items-center gap-1.5 text-[11px] font-medium ${
-                status.outcome === 'checkmate' ? 'text-[#F87171]' : 'text-[#FBBF24]'
+              className={`flex min-w-0 items-center gap-1.5 text-xs font-semibold ${
+                status.outcome === 'checkmate' || status.outcome === 'check'
+                  ? 'text-[#C81E23]'
+                  : 'text-[#14151A]/75'
               }`}
             >
-              <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+              <AlertTriangle className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
               <span className="truncate">{tacticalWarning}</span>
             </div>
           ) : (
-            <span className="text-[11px] text-[#F5C76B] truncate">
+            <p className="text-xs leading-relaxed text-[#14151A]/60">
               {t.viewingHistoryNotice}
-            </span>
+            </p>
           )}
 
           {isViewingPast && (
@@ -213,9 +183,9 @@ export function MoveAnalysisCard({
               type="button"
               onClick={onReturnToLatest}
               data-testid="return-to-latest"
-              className="inline-flex shrink-0 items-center gap-1 rounded-md bg-[#D99B26] px-2 py-1 text-[11px] font-semibold text-[#121417] transition-colors hover:bg-[#E7AA34] whitespace-nowrap"
+              className="inline-flex w-full min-h-[38px] lg:min-h-[34px] items-center justify-center gap-1.5 rounded-full border border-black/15 bg-transparent px-3.5 py-1.5 text-xs font-semibold text-[#14151A]/85 transition-colors hover:bg-black/[0.05] hover:text-[#14151A] whitespace-nowrap focus-visible:outline-2 focus-visible:outline-[#E53034]"
             >
-              <CornerDownLeft className="h-3 w-3" />
+              <CornerDownLeft className="h-3.5 w-3.5 text-[#14151A]/60" strokeWidth={1.75} />
               <span>{t.returnToLatest}</span>
             </button>
           )}

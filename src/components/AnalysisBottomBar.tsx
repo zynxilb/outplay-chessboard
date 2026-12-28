@@ -1,12 +1,16 @@
+import { useEffect, useRef, useState } from 'react';
 import {
   ArrowUpDown,
   ChevronLeft,
   ChevronRight,
   ChevronsLeft,
   ChevronsRight,
+  ChevronUp,
   Plus,
   Redo2,
   RotateCcw,
+  Settings2,
+  SlidersHorizontal,
   Undo2,
 } from 'lucide-react';
 import { getMaterialMeterPercent } from '../chess/moveAnalysis';
@@ -31,6 +35,7 @@ interface AnalysisBottomBarProps {
   onUndo: () => void;
   onRedo: () => void;
   onFlipBoard: () => void;
+  onOpenSettings?: () => void;
 }
 
 export function AnalysisBottomBar({
@@ -51,7 +56,34 @@ export function AnalysisBottomBar({
   onUndo,
   onRedo,
   onFlipBoard,
+  onOpenSettings,
 }: AnalysisBottomBarProps) {
+  const [menuOpen, setMenuOpen] = useState(false);
+  const menuContainerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!menuOpen) return;
+    const handlePointerDown = (e: PointerEvent) => {
+      if (
+        menuContainerRef.current &&
+        !menuContainerRef.current.contains(e.target as Node)
+      ) {
+        setMenuOpen(false);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMenuOpen(false);
+      }
+    };
+    document.addEventListener('pointerdown', handlePointerDown);
+    document.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown);
+      document.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [menuOpen]);
+
   const isRtl = language === 'ar';
   const FirstIcon = isRtl ? ChevronsRight : ChevronsLeft;
   const PrevIcon = isRtl ? ChevronRight : ChevronLeft;
@@ -72,32 +104,26 @@ export function AnalysisBottomBar({
     <section
       data-testid="analysis-bottom-bar"
       aria-label={t.analysis.materialLabel}
-      className="shrink-0 rounded-xl border border-white/10 bg-[#1A1D22] p-3 space-y-2.5 shadow-sm"
+      className="shrink-0 border-t border-white/[0.06] pt-4 space-y-3.5"
     >
-      {/* Material Balance Bar */}
-      <div className="space-y-1.5">
-        <div className="flex items-center justify-between gap-2 text-xs">
-          <span className="font-medium text-[#B8C1CE]">{t.analysis.materialLabel}</span>
-          <div className="flex items-center gap-2">
-            <span className="text-[11px] text-[#8B95A5]">{diffLabel}</span>
-            <span
-              dir="ltr"
-              data-testid="material-balance-value"
-              className={`font-mono-tabular text-xs font-semibold ${
-                materialDiff > 0
-                  ? 'text-[#5EE094]'
-                  : materialDiff < 0
-                    ? 'text-[#F5C76B]'
-                    : 'text-[#EEF1F4]'
-              }`}
-            >
-              {numericDiff}
-            </span>
-          </div>
+      {/* Inline Evaluation Bar + Single Material Balance Label */}
+      <div className="flex items-center gap-3">
+        <div className="flex shrink-0 items-center gap-1.5 text-xs">
+          <span className="text-white/55">{t.analysis.materialLabel}</span>
+          <span className="text-white/40">·</span>
+          <span className="text-white/60">{diffLabel}</span>
+          <span
+            dir="ltr"
+            data-testid="material-balance-value"
+            className="font-mono-tabular text-[13px] font-bold text-white"
+          >
+            {numericDiff}
+          </span>
         </div>
+
         <div
           dir="ltr"
-          className="relative h-2 w-full overflow-hidden rounded-full border border-white/10 bg-[#121417]"
+          className="relative h-4 flex-1 overflow-hidden rounded-full bg-[#1C1E26] ring-1 ring-inset ring-white/[0.12]"
           role="meter"
           aria-label={t.analysis.materialLabel}
           aria-valuenow={materialDiff}
@@ -105,130 +131,214 @@ export function AnalysisBottomBar({
           aria-valuemax={39}
         >
           <div
-            className="h-full bg-[#E5E9F0] transition-all duration-200"
+            className="h-full bg-white transition-all duration-300 ease-out"
             style={{ width: `${whitePct}%` }}
           />
           <span
-            className="absolute top-0 bottom-0 left-1/2 w-px -translate-x-1/2 bg-[#2DBE6C]/60"
+            className="absolute top-0 bottom-0 left-1/2 z-10 w-[3px] -translate-x-1/2 bg-[#E53034]"
             aria-hidden="true"
           />
         </div>
       </div>
 
-      {/* Primary Move Navigation Controls */}
-      <div
-        className="grid grid-cols-4 gap-1.5"
-        role="toolbar"
-        aria-label={t.history.title}
-      >
-        <button
-          type="button"
-          onClick={onFirst}
-          disabled={viewIndex < 0}
-          aria-label={t.controls.firstMove}
-          title={t.controls.firstMove}
-          data-testid="nav-first"
-          className="inline-flex h-9 items-center justify-center rounded-lg border border-white/10 bg-[#21252C] text-[#D1D7E0] transition-colors hover:bg-[#2A2F38] disabled:opacity-35 disabled:pointer-events-none focus-visible:outline-2 focus-visible:outline-[#22A559]"
+      {/* Clean Centered Move Navigation Arrows */}
+      <div className="flex flex-col gap-3">
+        <div
+          className="flex items-center justify-center gap-2"
+          role="toolbar"
+          aria-label={t.history.title}
         >
-          <FirstIcon className="h-4 w-4" />
-        </button>
-        <button
-          type="button"
-          onClick={onPrev}
-          disabled={viewIndex < 0}
-          aria-label={t.controls.prevMove}
-          title={t.controls.prevMove}
-          data-testid="nav-prev"
-          className="inline-flex h-9 items-center justify-center gap-1 rounded-lg border border-white/10 bg-[#21252C] px-2 text-xs font-medium text-[#EEF1F4] transition-colors hover:bg-[#2A2F38] disabled:opacity-35 disabled:pointer-events-none focus-visible:outline-2 focus-visible:outline-[#22A559]"
-        >
-          <PrevIcon className="h-4 w-4 shrink-0" />
-        </button>
-        <button
-          type="button"
-          onClick={onNext}
-          disabled={viewIndex >= totalMoves - 1}
-          aria-label={t.controls.nextMove}
-          title={t.controls.nextMove}
-          data-testid="nav-next"
-          className="inline-flex h-9 items-center justify-center gap-1 rounded-lg border border-white/10 bg-[#21252C] px-2 text-xs font-medium text-[#EEF1F4] transition-colors hover:bg-[#2A2F38] disabled:opacity-35 disabled:pointer-events-none focus-visible:outline-2 focus-visible:outline-[#22A559]"
-        >
-          <NextIcon className="h-4 w-4 shrink-0" />
-        </button>
-        <button
-          type="button"
-          onClick={onLast}
-          disabled={viewIndex >= totalMoves - 1}
-          aria-label={t.controls.lastMove}
-          title={t.controls.lastMove}
-          data-testid="nav-last"
-          className="inline-flex h-9 items-center justify-center rounded-lg border border-white/10 bg-[#21252C] text-[#D1D7E0] transition-colors hover:bg-[#2A2F38] disabled:opacity-35 disabled:pointer-events-none focus-visible:outline-2 focus-visible:outline-[#22A559]"
-        >
-          <LastIcon className="h-4 w-4" />
-        </button>
-      </div>
-
-      {/* Essential Board & Game Actions */}
-      <div className="flex flex-wrap items-center justify-between gap-1 border-t border-white/8 pt-2">
-        <div className="flex flex-wrap items-center gap-1">
           <button
             type="button"
-            onClick={onNewGame}
-            data-testid="btn-new-game"
-            title={t.controls.newGame}
-            className="inline-flex h-8 items-center gap-1 rounded-lg border border-white/10 bg-[#21252C] px-2 text-[11px] font-medium text-[#EEF1F4] transition-colors hover:bg-[#2A2F38] focus-visible:outline-2 focus-visible:outline-[#22A559] whitespace-nowrap"
+            onClick={onFirst}
+            disabled={viewIndex < 0}
+            aria-label={t.controls.firstMove}
+            title={t.controls.firstMove}
+            data-testid="nav-first"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-full text-white/60 transition-colors hover:bg-white/[0.06] hover:text-white disabled:opacity-25 disabled:pointer-events-none focus-visible:outline-2 focus-visible:outline-[#E53034]"
           >
-            <Plus className="h-3.5 w-3.5 text-[#2DBE6C]" />
-            <span>{t.controls.newGame}</span>
+            <FirstIcon className="h-4 w-4" strokeWidth={1.75} />
           </button>
-
           <button
             type="button"
-            onClick={onResetPosition}
-            disabled={!hasMoves}
-            data-testid="btn-reset-position"
-            title={t.controls.resetPosition}
-            className="inline-flex h-8 items-center gap-1 rounded-lg border border-white/10 bg-[#21252C] px-2 text-[11px] font-medium text-[#EEF1F4] transition-colors hover:bg-[#2A2F38] disabled:opacity-40 disabled:pointer-events-none focus-visible:outline-2 focus-visible:outline-[#22A559] whitespace-nowrap"
+            onClick={onPrev}
+            disabled={viewIndex < 0}
+            aria-label={t.controls.prevMove}
+            title={t.controls.prevMove}
+            data-testid="nav-prev"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full text-white/85 transition-colors hover:bg-white/[0.08] hover:text-white disabled:opacity-25 disabled:pointer-events-none focus-visible:outline-2 focus-visible:outline-[#E53034]"
           >
-            <RotateCcw className="h-3.5 w-3.5 text-[#9AA4B2]" />
-            <span>{t.controls.resetPosition}</span>
+            <PrevIcon className="h-5 w-5 shrink-0" strokeWidth={1.85} />
           </button>
-
           <button
             type="button"
-            onClick={onUndo}
-            disabled={!canUndo}
-            data-testid="btn-undo"
-            aria-label={t.controls.undo}
-            title={t.controls.undo}
-            className="inline-flex h-8 items-center gap-1 rounded-lg border border-white/10 bg-[#21252C] px-2 text-[11px] font-medium text-[#EEF1F4] transition-colors hover:bg-[#2A2F38] disabled:opacity-40 disabled:pointer-events-none focus-visible:outline-2 focus-visible:outline-[#22A559] whitespace-nowrap"
+            onClick={onNext}
+            disabled={viewIndex >= totalMoves - 1}
+            aria-label={t.controls.nextMove}
+            title={t.controls.nextMove}
+            data-testid="nav-next"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full text-white/85 transition-colors hover:bg-white/[0.08] hover:text-white disabled:opacity-25 disabled:pointer-events-none focus-visible:outline-2 focus-visible:outline-[#E53034]"
           >
-            <Undo2 className="h-3.5 w-3.5 text-[#9AA4B2]" />
-            <span>{t.controls.undo}</span>
+            <NextIcon className="h-5 w-5 shrink-0" strokeWidth={1.85} />
           </button>
-
           <button
             type="button"
-            onClick={onRedo}
-            disabled={!canRedo}
-            data-testid="btn-redo"
-            aria-label={t.controls.redo}
-            title={t.controls.redo}
-            className="inline-flex h-8 items-center gap-1 rounded-lg border border-white/10 bg-[#21252C] px-2 text-[11px] font-medium text-[#EEF1F4] transition-colors hover:bg-[#2A2F38] disabled:opacity-40 disabled:pointer-events-none focus-visible:outline-2 focus-visible:outline-[#22A559] whitespace-nowrap"
+            onClick={onLast}
+            disabled={viewIndex >= totalMoves - 1}
+            aria-label={t.controls.lastMove}
+            title={t.controls.lastMove}
+            data-testid="nav-last"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-full text-white/60 transition-colors hover:bg-white/[0.06] hover:text-white disabled:opacity-25 disabled:pointer-events-none focus-visible:outline-2 focus-visible:outline-[#E53034]"
           >
-            <Redo2 className="h-3.5 w-3.5 text-[#9AA4B2]" />
-            <span>{t.controls.redo}</span>
+            <LastIcon className="h-4 w-4" strokeWidth={1.75} />
           </button>
         </div>
 
-        <button
-          type="button"
-          onClick={onFlipBoard}
-          data-testid="btn-flip-board"
-          className="inline-flex h-8 items-center gap-1 rounded-lg border border-[#22A559]/40 bg-[#22A559]/15 px-2 text-[11px] font-semibold text-[#5EE094] transition-colors hover:bg-[#22A559]/25 focus-visible:outline-2 focus-visible:outline-[#22A559] whitespace-nowrap"
-        >
-          <ArrowUpDown className="h-3.5 w-3.5" />
-          <span>{t.controls.flipBoard}</span>
-        </button>
+        {/* Balanced Bottom Action Row: Unified Settings Menu (right) + Crimson Primary 'التالي' CTA (left) */}
+        <div dir="rtl" className="flex items-center gap-2.5">
+          <div ref={menuContainerRef} className="relative flex-1">
+            <button
+              type="button"
+              onClick={() => setMenuOpen((prev) => !prev)}
+              data-testid="btn-controls-menu"
+              aria-haspopup="menu"
+              aria-expanded={menuOpen}
+              title={t.tabs.settings}
+              className={`w-full inline-flex h-10 items-center justify-center gap-2 rounded-full border px-4 text-[13px] font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-[#E53034] whitespace-nowrap ${
+                menuOpen
+                  ? 'border-white/25 bg-white/[0.12] text-white'
+                  : 'border-white/[0.10] bg-white/[0.05] text-white/85 hover:border-white/20 hover:bg-white/[0.09] hover:text-white'
+              }`}
+            >
+              <Settings2 className="h-4 w-4 shrink-0" strokeWidth={1.85} />
+              <span>{t.tabs.settings}</span>
+              <ChevronUp
+                className={`h-3.5 w-3.5 shrink-0 text-white/55 transition-transform duration-200 ${
+                  menuOpen ? 'rotate-180' : ''
+                }`}
+                strokeWidth={1.85}
+              />
+            </button>
+
+            {menuOpen && (
+              <div
+                role="menu"
+                aria-label={t.tabs.settings}
+                data-testid="controls-popover"
+                className="absolute bottom-full right-0 z-30 mb-2 w-56 rounded-[14px] border border-white/[0.10] bg-[#14151B] p-1.5 shadow-[0_16px_40px_rgba(0,0,0,0.7)]"
+              >
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    onNewGame();
+                    setMenuOpen(false);
+                  }}
+                  data-testid="btn-new-game"
+                  className="flex w-full items-center gap-2.5 rounded-[10px] px-3 py-2.5 text-start text-[13px] font-semibold text-white transition-colors hover:bg-white/[0.07]"
+                >
+                  <Plus className="h-4 w-4 shrink-0 text-[#E53034]" strokeWidth={2.1} />
+                  <span>{t.controls.newGame}</span>
+                </button>
+
+                <div className="my-1 border-t border-white/[0.06]" />
+
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    onUndo();
+                    setMenuOpen(false);
+                  }}
+                  disabled={!canUndo}
+                  data-testid="btn-undo"
+                  className="flex w-full items-center gap-2.5 rounded-[10px] px-3 py-2.5 text-start text-[13px] font-medium text-white/85 transition-colors hover:bg-white/[0.07] hover:text-white disabled:opacity-35 disabled:pointer-events-none"
+                >
+                  <Undo2 className="h-4 w-4 shrink-0 text-white/60" strokeWidth={1.75} />
+                  <span>{t.controls.undo}</span>
+                </button>
+
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    onRedo();
+                    setMenuOpen(false);
+                  }}
+                  disabled={!canRedo}
+                  data-testid="btn-redo"
+                  className="flex w-full items-center gap-2.5 rounded-[10px] px-3 py-2.5 text-start text-[13px] font-medium text-white/85 transition-colors hover:bg-white/[0.07] hover:text-white disabled:opacity-35 disabled:pointer-events-none"
+                >
+                  <Redo2 className="h-4 w-4 shrink-0 text-white/60" strokeWidth={1.75} />
+                  <span>{t.controls.redo}</span>
+                </button>
+
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    onFlipBoard();
+                    setMenuOpen(false);
+                  }}
+                  data-testid="btn-flip-board"
+                  className="flex w-full items-center gap-2.5 rounded-[10px] px-3 py-2.5 text-start text-[13px] font-medium text-white/85 transition-colors hover:bg-white/[0.07] hover:text-white"
+                >
+                  <ArrowUpDown className="h-4 w-4 shrink-0 text-white/60" strokeWidth={1.75} />
+                  <span>{t.controls.flipBoard}</span>
+                </button>
+
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={() => {
+                    onResetPosition();
+                    setMenuOpen(false);
+                  }}
+                  disabled={!hasMoves}
+                  data-testid="btn-reset-position"
+                  className="flex w-full items-center gap-2.5 rounded-[10px] px-3 py-2.5 text-start text-[13px] font-medium text-white/85 transition-colors hover:bg-white/[0.07] hover:text-white disabled:opacity-35 disabled:pointer-events-none"
+                >
+                  <RotateCcw className="h-4 w-4 shrink-0 text-white/60" strokeWidth={1.75} />
+                  <span>{t.controls.resetPosition}</span>
+                </button>
+
+                {onOpenSettings && (
+                  <>
+                    <div className="my-1 border-t border-white/[0.06]" />
+                    <button
+                      type="button"
+                      role="menuitem"
+                      onClick={() => {
+                        onOpenSettings();
+                        setMenuOpen(false);
+                      }}
+                      data-testid="btn-open-board-settings"
+                      className="flex w-full items-center gap-2.5 rounded-[10px] px-3 py-2.5 text-start text-[13px] font-medium text-white/85 transition-colors hover:bg-white/[0.07] hover:text-white"
+                    >
+                      <SlidersHorizontal
+                        className="h-4 w-4 shrink-0 text-[#E53034]"
+                        strokeWidth={1.75}
+                      />
+                      <span>{t.settings.boardTheme}</span>
+                    </button>
+                  </>
+                )}
+              </div>
+            )}
+          </div>
+
+          <button
+            type="button"
+            onClick={onNext}
+            disabled={viewIndex >= totalMoves - 1}
+            data-testid="btn-next-cta"
+            aria-label={t.controls.nextMove}
+            title={t.controls.nextMove}
+            className="flex-1 inline-flex h-10 items-center justify-center rounded-full bg-[#E53034] px-5 text-[14px] font-bold text-white transition-colors hover:bg-[#d1292d] disabled:opacity-35 disabled:pointer-events-none focus-visible:outline-2 focus-visible:outline-white whitespace-nowrap"
+          >
+            <span>{isRtl ? 'التالي' : 'Next'}</span>
+          </button>
+        </div>
       </div>
     </section>
   );
