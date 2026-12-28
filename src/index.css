@@ -59,11 +59,11 @@
   overflow: hidden;
 }
 
-/* Primary Board Palette: Warm Cream (#ECE0D1) & Muted Charcoal-Plum (#6B5B73) */
+/* Primary Board Palette: Warm Cream (#ECE0D1) & Muted Charcoal-Plum (#5A4E63) */
 .cg-board-shell cg-board,
 .cg-theme-walnut cg-board {
   background-color: #ece0d1;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'><rect width='8' height='8' fill='%23ECE0D1'/><path d='M1 0h1v1H1zM3 0h1v1H3zM5 0h1v1H5zM7 0h1v1H7zM0 1h1v1H0zM2 1h1v1H2zM4 1h1v1H4zM6 1h1v1H6zM1 2h1v1H1zM3 2h1v1H3zM5 2h1v1H5zM7 2h1v1H7zM0 3h1v1H0zM2 3h1v1H2zM4 3h1v1H4zM6 3h1v1H6zM1 4h1v1H1zM3 4h1v1H3zM5 4h1v1H5zM7 4h1v1H7zM0 5h1v1H0zM2 5h1v1H2zM4 5h1v1H4zM6 5h1v1H6zM1 6h1v1H1zM3 6h1v1H3zM5 6h1v1H5zM7 6h1v1H7zM0 7h1v1H0zM2 7h1v1H2zM4 7h1v1H4zM6 7h1v1H6z' fill='%236B5B73'/></svg>");
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8' shape-rendering='crispEdges'><rect width='8' height='8' fill='%23ECE0D1'/><path d='M1 0h1v1H1zM3 0h1v1H3zM5 0h1v1H5zM7 0h1v1H7zM0 1h1v1H0zM2 1h1v1H2zM4 1h1v1H4zM6 1h1v1H6zM1 2h1v1H1zM3 2h1v1H3zM5 2h1v1H5zM7 2h1v1H7zM0 3h1v1H0zM2 3h1v1H2zM4 3h1v1H4zM6 3h1v1H6zM1 4h1v1H1zM3 4h1v1H3zM5 4h1v1H5zM7 4h1v1H7zM0 5h1v1H0zM2 5h1v1H2zM4 5h1v1H4zM6 5h1v1H6zM1 6h1v1H1zM3 6h1v1H3zM5 6h1v1H5zM7 6h1v1H7zM0 7h1v1H0zM2 7h1v1H2zM4 7h1v1H4zM6 7h1v1H6z' fill='%235A4E63'/></svg>");
 }
 
 /* Keep alternate theme selectors non-green and cohesive with dark charcoal-plum palette */
@@ -126,7 +126,7 @@
 }
 
 .cg-board-shell cg-board square.last-move {
-  background-color: rgba(229, 48, 52, 0.45);
+  background-color: rgba(229, 48, 52, 0.24);
 }
 
 .cg-board-shell cg-board square.selected {
@@ -259,3 +259,25 @@
 .chess-scroll::-webkit-scrollbar-thumb:hover {
   background: rgba(255, 255, 255, 0.26);
 }
+
+/* 180ms pop-in animation for the dynamic board classification badge */
+@keyframes op-badge-pop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.55);
+  }
+  70% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.06);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+.op-board-badge {
+  transform: translate(-50%, -50%);
+  animation: op-badge-pop 180ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+

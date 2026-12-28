@@ -1,7 +1,9 @@
 import { useEffect, useMemo, useRef } from 'react';
+import { getClassificationLabel, getMoveClassification } from '../chess/classification';
 import { buildMoveRows } from '../chess/moveAnalysis';
 import type { GameMoveRecord, Language } from '../types/chess';
 import type { TranslationBundle } from '../i18n/translations';
+import { ClassificationIcon } from './ClassificationIcon';
 
 interface MoveHistoryProps {
   moves: GameMoveRecord[];
@@ -9,13 +11,16 @@ interface MoveHistoryProps {
   language: Language;
   t: TranslationBundle;
   onSelectPly: (plyIndex: number) => void;
+  initialFen?: string;
 }
 
 export function MoveHistory({
   moves,
   viewIndex,
+  language,
   t,
   onSelectPly,
+  initialFen,
 }: MoveHistoryProps) {
   const listAreaRef = useRef<HTMLDivElement | null>(null);
   const rows = useMemo(() => buildMoveRows(moves), [moves]);
@@ -78,62 +83,90 @@ export function MoveHistory({
                   <span className="font-mono-tabular px-1.5 text-xs text-white/45 select-none">
                     {row.moveNumber}.
                   </span>
-                  {row.white ? (
-                    <button
-                      type="button"
-                      data-testid={`move-ply-${row.white.ply}`}
-                      onClick={() => onSelectPly(row.white!.ply)}
-                      className={`font-mono-tabular flex h-[36px] items-center justify-between rounded-[8px] px-2.5 text-left text-[13px] transition-colors focus-visible:outline-2 focus-visible:outline-[#E53034] ${
-                        viewIndex === row.white.ply
-                          ? 'bg-[#E53034]/16 text-white font-bold'
-                          : 'text-white/85 font-normal hover:bg-white/[0.05] hover:text-white'
-                      }`}
-                    >
-                      <span className="truncate">{row.white.san}</span>
-                      {row.white.isCheckmate ? (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#E53034]">
-                          <span className="h-1.5 w-1.5 rounded-full bg-[#E53034]" aria-hidden="true" />
-                          #
+                  {row.white ? (() => {
+                    const whiteCls = getMoveClassification(moves, row.white.ply, initialFen);
+                    const isActive = viewIndex === row.white.ply;
+                    return (
+                      <button
+                        type="button"
+                        data-testid={`move-ply-${row.white.ply}`}
+                        data-classification={whiteCls ?? ''}
+                        onClick={() => onSelectPly(row.white!.ply)}
+                        className={`font-mono-tabular flex h-[36px] items-center justify-between rounded-[8px] px-2.5 text-left text-[13px] transition-colors focus-visible:outline-2 focus-visible:outline-[#E53034] ${
+                          isActive
+                            ? 'bg-[#E53034]/16 text-white font-bold'
+                            : 'text-white/85 font-normal hover:bg-white/[0.05] hover:text-white'
+                        }`}
+                      >
+                        <span className="flex min-w-0 items-center gap-1.5">
+                          {whiteCls && (
+                            <ClassificationIcon
+                              classification={whiteCls}
+                              size={isActive ? 22 : 18}
+                              alt={getClassificationLabel(whiteCls, language)}
+                            />
+                          )}
+                          <span className="truncate">{row.white.san}</span>
                         </span>
-                      ) : row.white.isCheck ? (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#E53034]">
-                          <span className="h-1.5 w-1.5 rounded-full bg-[#E53034]" aria-hidden="true" />
-                          +
-                        </span>
-                      ) : row.white.promotion || row.white.captured ? (
-                        <span className="h-1.5 w-1.5 rounded-full bg-[#ECE0D1]/70" aria-hidden="true" />
-                      ) : null}
-                    </button>
-                  ) : (
+                        {row.white.isCheckmate ? (
+                          <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#E53034]">
+                            <span className="h-1.5 w-1.5 rounded-full bg-[#E53034]" aria-hidden="true" />
+                            #
+                          </span>
+                        ) : row.white.isCheck ? (
+                          <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#E53034]">
+                            <span className="h-1.5 w-1.5 rounded-full bg-[#E53034]" aria-hidden="true" />
+                            +
+                          </span>
+                        ) : row.white.promotion || row.white.captured ? (
+                          <span className="h-1.5 w-1.5 rounded-full bg-[#ECE0D1]/70" aria-hidden="true" />
+                        ) : null}
+                      </button>
+                    );
+                  })() : (
                     <span className="px-2.5 h-[36px] flex items-center text-xs text-white/35">...</span>
                   )}
-                  {row.black ? (
-                    <button
-                      type="button"
-                      data-testid={`move-ply-${row.black.ply}`}
-                      onClick={() => onSelectPly(row.black!.ply)}
-                      className={`font-mono-tabular flex h-[36px] items-center justify-between rounded-[8px] px-2.5 text-left text-[13px] transition-colors focus-visible:outline-2 focus-visible:outline-[#E53034] ${
-                        viewIndex === row.black.ply
-                          ? 'bg-[#E53034]/16 text-white font-bold'
-                          : 'text-white/85 font-normal hover:bg-white/[0.05] hover:text-white'
-                      }`}
-                    >
-                      <span className="truncate">{row.black.san}</span>
-                      {row.black.isCheckmate ? (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#E53034]">
-                          <span className="h-1.5 w-1.5 rounded-full bg-[#E53034]" aria-hidden="true" />
-                          #
+                  {row.black ? (() => {
+                    const blackCls = getMoveClassification(moves, row.black.ply, initialFen);
+                    const isActive = viewIndex === row.black.ply;
+                    return (
+                      <button
+                        type="button"
+                        data-testid={`move-ply-${row.black.ply}`}
+                        data-classification={blackCls ?? ''}
+                        onClick={() => onSelectPly(row.black!.ply)}
+                        className={`font-mono-tabular flex h-[36px] items-center justify-between rounded-[8px] px-2.5 text-left text-[13px] transition-colors focus-visible:outline-2 focus-visible:outline-[#E53034] ${
+                          isActive
+                            ? 'bg-[#E53034]/16 text-white font-bold'
+                            : 'text-white/85 font-normal hover:bg-white/[0.05] hover:text-white'
+                        }`}
+                      >
+                        <span className="flex min-w-0 items-center gap-1.5">
+                          {blackCls && (
+                            <ClassificationIcon
+                              classification={blackCls}
+                              size={isActive ? 22 : 18}
+                              alt={getClassificationLabel(blackCls, language)}
+                            />
+                          )}
+                          <span className="truncate">{row.black.san}</span>
                         </span>
-                      ) : row.black.isCheck ? (
-                        <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#E53034]">
-                          <span className="h-1.5 w-1.5 rounded-full bg-[#E53034]" aria-hidden="true" />
-                          +
-                        </span>
-                      ) : row.black.promotion || row.black.captured ? (
-                        <span className="h-1.5 w-1.5 rounded-full bg-[#ECE0D1]/70" aria-hidden="true" />
-                      ) : null}
-                    </button>
-                  ) : (
+                        {row.black.isCheckmate ? (
+                          <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#E53034]">
+                            <span className="h-1.5 w-1.5 rounded-full bg-[#E53034]" aria-hidden="true" />
+                            #
+                          </span>
+                        ) : row.black.isCheck ? (
+                          <span className="inline-flex items-center gap-1 text-[10px] font-bold text-[#E53034]">
+                            <span className="h-1.5 w-1.5 rounded-full bg-[#E53034]" aria-hidden="true" />
+                            +
+                          </span>
+                        ) : row.black.promotion || row.black.captured ? (
+                          <span className="h-1.5 w-1.5 rounded-full bg-[#ECE0D1]/70" aria-hidden="true" />
+                        ) : null}
+                      </button>
+                    );
+                  })() : (
                     <span />
                   )}
                 </div>

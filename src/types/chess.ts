@@ -11,6 +11,18 @@ export type PromotionPieceSymbol = 'q' | 'r' | 'b' | 'n';
 
 export type AnnotationBrush = 'green' | 'red' | 'blue' | 'yellow';
 
+export type MoveClassification =
+  | 'brilliant'
+  | 'great'
+  | 'best'
+  | 'excellent'
+  | 'good'
+  | 'book'
+  | 'inaccuracy'
+  | 'mistake'
+  | 'blunder'
+  | 'miss';
+
 export interface GameMoveRecord {
   ply: number;
   moveNumber: number;
@@ -27,6 +39,7 @@ export interface GameMoveRecord {
   isCheckmate: boolean;
   isStalemate: boolean;
   isDraw: boolean;
+  classification?: MoveClassification;
 }
 
 export type GameOutcomeType =

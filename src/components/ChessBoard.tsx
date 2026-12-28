@@ -1,6 +1,6 @@
 import type { DrawShape } from '@lichess-org/chessground/draw';
 import type * as cg from '@lichess-org/chessground/types';
-import { ChessgroundAdapter } from './ChessgroundAdapter';
+import { ChessgroundAdapter, type BoardClassificationBadge } from './ChessgroundAdapter';
 import { PromotionDialog } from './PromotionDialog';
 import type {
   AnnotationBrush,
@@ -32,6 +32,7 @@ export interface ChessBoardProps {
   capturedByBlack: string[];
   materialDiff: number;
   dir?: 'rtl' | 'ltr';
+  classificationBadge?: BoardClassificationBadge | null;
 }
 
 function MiniPieceSvg({ piece, capturedColor }: { piece: string; capturedColor: 'w' | 'b' }) {
@@ -172,6 +173,7 @@ export function ChessBoard({
   capturedByBlack,
   materialDiff,
   dir = 'rtl',
+  classificationBadge,
 }: ChessBoardProps) {
   const themeClass = `cg-theme-${settings.theme}`;
   const coordClass =
@@ -243,6 +245,7 @@ export function ChessBoard({
           onUserMove={onUserMove}
           onShapesChange={onShapesChange}
           ariaLabel={t.boardAria}
+          classificationBadge={classificationBadge}
         />
 
         {pendingPromotion && (

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState, type MouseEvent } from 'reac
 import type { DrawShape } from '@lichess-org/chessground/draw';
 import type * as cg from '@lichess-org/chessground/types';
 import { ArrowRight, History, PenTool, Settings2, SlidersHorizontal } from 'lucide-react';
+import { getClassificationLabel, getMoveClassification } from './chess/classification';
 import {
   clearShapesForCurrentPly,
   createGameState,
@@ -89,6 +90,25 @@ export default function App() {
         ? game.moves[game.viewIndex]
         : null,
     [game.moves, game.viewIndex],
+  );
+  const activeClassification = useMemo(
+    () =>
+      game.viewIndex >= 0
+        ? getMoveClassification(game.moves, game.viewIndex, game.initialFen)
+        : undefined,
+    [game.initialFen, game.moves, game.viewIndex],
+  );
+  const boardBadge = useMemo(
+    () =>
+      activeMove && activeClassification
+        ? {
+            square: activeMove.to,
+            classification: activeClassification,
+            label: getClassificationLabel(activeClassification, language),
+            key: `${activeMove.ply}-${activeMove.to}-${activeClassification}`,
+          }
+        : null,
+    [activeClassification, activeMove, language],
   );
   const isViewingPast = game.moves.length > 0 && game.viewIndex < game.moves.length - 1;
 
@@ -289,6 +309,7 @@ export default function App() {
               capturedByWhite={captured.capturedByWhite}
               capturedByBlack={captured.capturedByBlack}
               materialDiff={captured.materialDiff}
+              classificationBadge={boardBadge}
             />
           </section>
 
@@ -350,6 +371,7 @@ export default function App() {
                   language={language}
                   t={t}
                   onReturnToLatest={() => setGame((prev) => goToLatest(prev))}
+                  classification={activeClassification}
                 />
 
                 <div className="flex-1 min-h-0">
@@ -359,6 +381,7 @@ export default function App() {
                     language={language}
                     t={t}
                     onSelectPly={(ply) => setGame((prev) => goToPly(prev, ply))}
+                    initialFen={game.initialFen}
                   />
                 </div>
               </div>

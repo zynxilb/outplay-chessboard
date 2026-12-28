@@ -6,9 +6,16 @@ import {
   Info,
   ShieldAlert,
 } from 'lucide-react';
+import { getClassificationLabel } from '../chess/classification';
 import { classifyMove, formatMoveTitle, type MoveCategory } from '../chess/moveAnalysis';
 import type { TranslationBundle } from '../i18n/translations';
-import type { GameMoveRecord, GameStatusInfo, Language } from '../types/chess';
+import type {
+  GameMoveRecord,
+  GameStatusInfo,
+  Language,
+  MoveClassification,
+} from '../types/chess';
+import { ClassificationIcon } from './ClassificationIcon';
 
 interface MoveAnalysisCardProps {
   activeMove: GameMoveRecord | null;
@@ -17,6 +24,7 @@ interface MoveAnalysisCardProps {
   language: Language;
   t: TranslationBundle;
   onReturnToLatest: () => void;
+  classification?: MoveClassification;
 }
 
 const CATEGORY_STYLE: Record<MoveCategory, string> = {
@@ -29,6 +37,19 @@ const CATEGORY_STYLE: Record<MoveCategory, string> = {
   checkmate: 'bg-[#B91C1C] text-white',
   stalemate: 'bg-[#374151] text-white',
   draw: 'bg-[#374151] text-white',
+};
+
+const CLASSIFICATION_PILL_STYLE: Record<MoveClassification, string> = {
+  brilliant: 'bg-[#1CC2BA] text-[#111116]',
+  great: 'bg-[#5C99D6] text-[#111116]',
+  best: 'bg-[#96BC4B] text-[#111116]',
+  excellent: 'bg-[#96BC4B] text-[#111116]',
+  good: 'bg-[#8AA86B] text-[#111116]',
+  book: 'bg-[#C29B6C] text-[#111116]',
+  inaccuracy: 'bg-[#F7C631] text-[#111116]',
+  mistake: 'bg-[#E6912C] text-[#111116]',
+  blunder: 'bg-[#E03A37] text-white',
+  miss: 'bg-[#FF7769] text-[#111116]',
 };
 
 function buildExplanationText(
@@ -90,9 +111,12 @@ export function MoveAnalysisCard({
   language,
   t,
   onReturnToLatest,
+  classification,
 }: MoveAnalysisCardProps) {
   const category = classifyMove(activeMove, status);
-  const categoryLabel = t.analysis.categories[category];
+  const categoryLabel = classification
+    ? getClassificationLabel(classification, language)
+    : t.analysis.categories[category];
   const moveTitle = activeMove ? formatMoveTitle(activeMove) : t.analysis.initialTitle;
   const sideLabel = activeMove
     ? activeMove.color === 'w'
@@ -123,9 +147,16 @@ export function MoveAnalysisCard({
       <div className="flex flex-wrap items-center gap-2">
         <span
           data-testid="analysis-move-category"
-          className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1 text-xs font-bold whitespace-nowrap ${CATEGORY_STYLE[category]}`}
+          data-classification={classification ?? ''}
+          className={`inline-flex items-center gap-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-colors duration-150 ${
+            classification
+              ? `ps-1 pe-3.5 py-0.5 ${CLASSIFICATION_PILL_STYLE[classification]}`
+              : `px-3.5 py-1 ${CATEGORY_STYLE[category]}`
+          }`}
         >
-          {category === 'checkmate' ? (
+          {classification ? (
+            <ClassificationIcon classification={classification} size={24} />
+          ) : category === 'checkmate' ? (
             <Crown className="h-3.5 w-3.5 shrink-0" strokeWidth={2} />
           ) : category === 'check' ? (
             <ShieldAlert className="h-3.5 w-3.5 shrink-0" strokeWidth={2} />

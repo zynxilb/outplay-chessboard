@@ -4,7 +4,16 @@ import type { Api } from '@lichess-org/chessground/api';
 import type { Config } from '@lichess-org/chessground/config';
 import type { DrawShape } from '@lichess-org/chessground/draw';
 import type * as cg from '@lichess-org/chessground/types';
-import type { AnnotationBrush, CoordinatesMode } from '../types/chess';
+import { getSquareBadgePosition } from '../chess/classification';
+import type { AnnotationBrush, CoordinatesMode, MoveClassification } from '../types/chess';
+import { ClassificationIcon } from './ClassificationIcon';
+
+export interface BoardClassificationBadge {
+  square: cg.Key;
+  classification: MoveClassification;
+  label: string;
+  key: string;
+}
 
 export interface ChessgroundAdapterProps {
   fen: string;
@@ -25,6 +34,7 @@ export interface ChessgroundAdapterProps {
   onUserMove: (orig: cg.Key, dest: cg.Key) => void;
   onShapesChange: (shapes: DrawShape[]) => void;
   ariaLabel: string;
+  classificationBadge?: BoardClassificationBadge | null;
 }
 
 export function ChessgroundAdapter({
@@ -46,6 +56,7 @@ export function ChessgroundAdapter({
   onUserMove,
   onShapesChange,
   ariaLabel,
+  classificationBadge,
 }: ChessgroundAdapterProps) {
   const hostRef = useRef<HTMLDivElement | null>(null);
   const apiRef = useRef<Api | null>(null);
@@ -289,6 +300,33 @@ export function ChessgroundAdapter({
         aria-label={ariaLabel}
         className="w-full h-full"
       />
+      {classificationBadge && (() => {
+        const { leftPct, topPct } = getSquareBadgePosition(
+          classificationBadge.square,
+          orientation,
+        );
+        return (
+          <div
+            key={classificationBadge.key}
+            data-testid="board-classification-badge"
+            data-square={classificationBadge.square}
+            data-classification={classificationBadge.classification}
+            style={{
+              left: `${leftPct}%`,
+              top: `${topPct}%`,
+              width: '5.25%',
+              height: '5.25%',
+            }}
+            className="op-board-badge pointer-events-none absolute z-20 aspect-square rounded-full ring-1 ring-[#080808]/90 shadow-[0_3px_10px_rgba(0,0,0,0.65)]"
+          >
+            <ClassificationIcon
+              classification={classificationBadge.classification}
+              alt={classificationBadge.label}
+              className="h-full w-full"
+            />
+          </div>
+        );
+      })()}
       {drawMode && (
         <div
           data-testid="annotation-draw-overlay"
