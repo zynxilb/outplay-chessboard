@@ -41,7 +41,7 @@ function MiniPieceSvg({ piece, capturedColor }: { piece: string; capturedColor: 
   switch (piece) {
     case 'q':
       return (
-        <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" aria-hidden="true">
+        <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 shrink-0" aria-hidden="true">
           <path
             d="M4 18h16v2H4v-2zm1-2L3 7l4.5 4L12 5l4.5 6L21 7l-2 9H5z"
             fill={fill}
@@ -53,7 +53,7 @@ function MiniPieceSvg({ piece, capturedColor }: { piece: string; capturedColor: 
       );
     case 'r':
       return (
-        <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" aria-hidden="true">
+        <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 shrink-0" aria-hidden="true">
           <path
             d="M5 18h14v2H5v-2zm2-2v-7L5 7V4h3v2h2.5V4h3v2H16V4h3v3l-2 2v7H7z"
             fill={fill}
@@ -65,7 +65,7 @@ function MiniPieceSvg({ piece, capturedColor }: { piece: string; capturedColor: 
       );
     case 'b':
       return (
-        <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" aria-hidden="true">
+        <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 shrink-0" aria-hidden="true">
           <path
             d="M6 18h12v2H6v-2zm6-14a2 2 0 1 1 0 4 2 2 0 0 1 0-4zm-4 12c0-4 2-7 4-8 2 1 4 4 4 8H8z"
             fill={fill}
@@ -77,7 +77,7 @@ function MiniPieceSvg({ piece, capturedColor }: { piece: string; capturedColor: 
       );
     case 'n':
       return (
-        <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" aria-hidden="true">
+        <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 shrink-0" aria-hidden="true">
           <path
             d="M6 18h12v2H6v-2zm2-2c0-3 2-5 4-6l-3-1 2-4 3-1 2 2c2 2 2 6 1 10H8z"
             fill={fill}
@@ -89,7 +89,7 @@ function MiniPieceSvg({ piece, capturedColor }: { piece: string; capturedColor: 
       );
     default:
       return (
-        <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" aria-hidden="true">
+        <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 shrink-0" aria-hidden="true">
           <path
             d="M7 18h10v2H7v-2zm5-13a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zm-3.5 11c.5-2.8 1.8-4.5 3.5-5 1.7.5 3 2.2 3.5 5h-7z"
             fill={fill}
@@ -118,7 +118,7 @@ function CapturedStrip({
   const capturedColor: 'w' | 'b' = sideColor === 'w' ? 'b' : 'w';
 
   return (
-    <div className="flex min-h-[28px] min-w-0 items-center justify-between gap-2 px-1 text-xs">
+    <div className="flex h-6 min-w-0 flex-1 items-center justify-between gap-2 px-1 text-xs">
       <div className="flex min-w-0 items-center gap-2">
         <span
           className={`inline-block h-2.5 w-2.5 shrink-0 rounded-sm border ${
@@ -131,7 +131,7 @@ function CapturedStrip({
         <span className={`shrink-0 font-medium ${isTurn ? 'text-[#EEF1F4]' : 'text-[#8B95A5]'}`}>
           {sideName}
         </span>
-        <div className="flex flex-wrap items-center gap-0.5 leading-none" dir="ltr">
+        <div className="flex min-w-0 flex-nowrap items-center gap-0.5 overflow-hidden leading-none" dir="ltr">
           {pieces.map((p, idx) => (
             <MiniPieceSvg key={`${p}-${idx}`} piece={p} capturedColor={capturedColor} />
           ))}
@@ -191,7 +191,7 @@ export function ChessBoard({
   return (
     <div dir={dir} className="flex flex-col items-center w-full">
       {/* Slim top player & status strip */}
-      <div className={`mb-1 flex ${boardMeasureClass} items-center justify-between gap-2 px-0.5 min-h-[24px]`}>
+      <div className={`mb-1 flex ${boardMeasureClass} h-6 items-center justify-between gap-2 px-0.5`}>
         <CapturedStrip
           pieces={topPieces}
           advantage={topAdv}
@@ -201,7 +201,7 @@ export function ChessBoard({
         />
         <div
           data-testid="game-status-text"
-          className={`flex shrink-0 items-center gap-1.5 text-xs font-semibold whitespace-nowrap ${
+          className={`flex min-w-0 shrink-0 items-center gap-1.5 text-xs font-semibold whitespace-nowrap ${
             status.outcome === 'checkmate'
               ? 'text-[#F87171]'
               : status.outcome === 'check'
@@ -211,7 +211,7 @@ export function ChessBoard({
                   : 'text-[#B8C1CE]'
           }`}
         >
-          <span>{statusText}</span>
+          <span className="truncate">{statusText}</span>
         </div>
       </div>
 
@@ -253,7 +253,7 @@ export function ChessBoard({
       </div>
 
       {/* Slim bottom player material & turn strip */}
-      <div className={`mt-1 flex ${boardMeasureClass} items-center justify-between gap-2 px-0.5 min-h-[24px]`}>
+      <div className={`mt-1 flex ${boardMeasureClass} h-6 items-center justify-between gap-2 px-0.5`}>
         <CapturedStrip
           pieces={bottomPieces}
           advantage={bottomAdv}

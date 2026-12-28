@@ -252,9 +252,9 @@ export default function App() {
   const contentDir = 'rtl' as const;
 
   return (
-    <div className="min-h-screen lg:h-dvh lg:overflow-hidden flex flex-col bg-[#121417] text-[#EEF1F4]">
+    <div className="min-h-dvh lg:h-dvh lg:min-h-0 flex flex-col bg-[#121417] text-[#EEF1F4]">
       {/* Full-Viewport Analysis Workspace: Left = Dominant Chessboard (~63%), Right = Compact Sidebar (~37%) */}
-      <main className="w-full flex-1 lg:h-full lg:min-h-0 px-2.5 sm:px-4 py-2.5 lg:py-2.5">
+      <main className="w-full flex-1 min-w-0 lg:h-full lg:min-h-0 px-2.5 sm:px-4 py-2.5 lg:py-2">
         <div
           dir="ltr"
           className="grid grid-cols-1 lg:grid-cols-[minmax(0,63fr)_minmax(0,37fr)] lg:h-full lg:min-h-0 items-start lg:items-stretch gap-3.5 lg:gap-4"
@@ -288,7 +288,7 @@ export default function App() {
           {/* Right Section: 3-Area Analysis Sidebar (Explanation -> Move List -> Eval & Navigation) */}
           <aside
             dir={contentDir}
-            className="w-full min-w-0 lg:h-full lg:min-h-0 flex flex-col gap-2.5"
+            className="w-full min-w-0 lg:h-full lg:min-h-0 lg:overflow-y-auto chess-scroll flex flex-col gap-2.5"
           >
             {/* Compact Utility Section Switcher */}
             <nav

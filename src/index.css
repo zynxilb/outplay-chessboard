@@ -9,10 +9,10 @@
 
   html,
   body {
+    margin: 0;
     background-color: #121417;
     color: #eef1f4;
     font-family: "IBM Plex Sans Arabic", "Manrope", system-ui, -apple-system, sans-serif;
-    overflow-x: hidden;
   }
 
   [dir="ltr"] {
