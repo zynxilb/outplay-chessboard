@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <radialGradient id="op-badge-bg" cx="50%" cy="20%" r="76%">
+      <stop offset="0%" stop-color="#21212B"/>
+      <stop offset="52%" stop-color="#111116"/>
+      <stop offset="100%" stop-color="#09090D"/>
+    </radialGradient>
+    <linearGradient id="op-badge-rim" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.28"/>
+      <stop offset="40%" stop-color="#FFFFFF" stop-opacity="0.07"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.40"/>
+    </linearGradient>
+    <filter id="op-glow-cyan" x="-35%" y="-35%" width="170%" height="170%">
+      <feDropShadow dx="0" dy="1.4" stdDeviation="1.9" flood-color="#1CC2BA" flood-opacity="0.45"/>
+    </filter>
+  </defs>
+  <circle cx="32" cy="32" r="29" fill="url(#op-badge-bg)" stroke="url(#op-badge-rim)" stroke-width="1.6"/>
+    <g fill="#1CC2BA" filter="url(#op-glow-cyan)">
+      <!-- Left blade (center x=23.2) -->
+      <path d="M18.6 15.8 C18.6 15.2 19.1 14.8 19.7 14.8 L26.7 14.8 C27.3 14.8 27.8 15.2 27.8 15.8 C26.3 23.6 25.3 30.8 25.0 37.8 C25.0 38.4 24.5 38.8 23.9 38.8 L22.5 38.8 C21.9 38.8 21.4 38.4 21.4 37.8 C21.1 30.8 20.1 23.6 18.6 15.8 Z"/>
+      <path d="M19.8 42.2 L26.6 42.2 C27.0 42.2 27.2 42.6 27.0 43.0 L23.6 49.0 C23.4 49.4 23.0 49.4 22.8 49.0 L19.4 43.0 C19.2 42.6 19.4 42.2 19.8 42.2 Z"/>
+      <!-- Right blade (center x=40.8) -->
+      <path d="M36.2 15.8 C36.2 15.2 36.7 14.8 37.3 14.8 L44.3 14.8 C44.9 14.8 45.4 15.2 45.4 15.8 C43.9 23.6 42.9 30.8 42.6 37.8 C42.6 38.4 42.1 38.8 41.5 38.8 L40.1 38.8 C39.5 38.8 39.0 38.4 39.0 37.8 C38.7 30.8 37.7 23.6 36.2 15.8 Z"/>
+      <path d="M37.4 42.2 L44.2 42.2 C44.6 42.2 44.8 42.6 44.6 43.0 L41.2 49.0 C41.0 49.4 40.6 49.4 40.4 49.0 L37.0 43.0 C36.8 42.6 37.0 42.2 37.4 42.2 Z"/>
+    </g>
+</svg>
